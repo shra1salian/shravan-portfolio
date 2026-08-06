@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shravan H Salian — Mechatronics Engineer</title>
+
+<!--
+  =====================================================================
+  HOW TO EDIT THIS SITE
+  =====================================================================
+  1. COLORS / FONTS: all controlled by CSS variables in the ":root"
+     block below. Change one value, whole site updates.
+  2. PHOTOS: search for "PHOTO SLOT" comments. Each one is a <div
+     class="photo-slot"> placeholder. To add your own photo, replace
+     it with: <img src="images/your-file.jpg" class="photo-slot-img">
+     (create an "images" folder next to this file first).
+  3. TEXT: every section is labelled with an HTML comment
+     ( <!-- ===== SECTION NAME ===== -- > ) so you can find it fast.
+  4. TO PUBLISH FREE:
+     - GitHub Pages: create a repo, upload this file as "index.html",
+       enable Pages in repo Settings > Pages > Deploy from branch.
+     - Netlify: go to app.netlify.com/drop and drag this file in.
+  =====================================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* =====================================================================
+   TOKENS — edit these to reskin the entire site
+   ===================================================================== */
+:root{
+  --bg:            #0b1420;   /* main background, blueprint navy */
+  --bg-panel:      #0f1c2c;   /* card / panel background */
+  --bg-panel-2:    #122335;   /* slightly lighter panel */
+  --grid-line:     rgba(90, 140, 190, 0.16);
+  --grid-line-strong: rgba(90, 140, 190, 0.32);
+  --border:        #24405c;
+  --border-bright: #3a6690;
+  --text-primary:  #eaf2fb;
+  --text-muted:    #7f9bb8;
+  --text-dim:      #52708c;
+  --accent:        #ff9a4d;   /* copper / signal amber — traces, CTAs */
+  --accent-dim:    #b56a30;
+  --accent-2:      #4fc3ff;   /* blueprint cyan — secondary highlights */
+  --font-display:  'JetBrains Mono', monospace;
+  --font-body:     'IBM Plex Sans', sans-serif;
+  --font-mono:     'JetBrains Mono', monospace;
+  --radius:        2px;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html{ scroll-behavior:smooth; }
+
+body{
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/40px 40px,
+    var(--bg);
+  color:var(--text-primary);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+a{ color:inherit; text-decoration:none; }
+ul{ list-style:none; }
+img{ max-width:100%; display:block; }
+
+::selection{ background:var(--accent); color:#0b1420; }
+
+:focus-visible{
+  outline:2px solid var(--accent-2);
+  outline-offset:2px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+}
+
+.wrap{
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 28px;
+}
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+.eyebrow::before{
+  content:"";
+  width:18px; height:1px;
+  background:var(--accent);
+  display:inline-block;
+}
+
+.section-title{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:clamp(22px, 3vw, 32px);
+  letter-spacing:0.01em;
+  color:var(--text-primary);
+  text-transform:uppercase;
+}
+
+section{ padding:90px 0; border-bottom:1px solid var(--grid-line-strong); position:relative; }
+
+/* corner crop marks on sections, like a drawing sheet */
+section .wrap{ position:relative; }
+.crop{ position:absolute; width:10px; height:10px; border-color:var(--border-bright); }
+.crop.tl{ top:0; left:0; border-top:1px solid; border-left:1px solid; }
+.crop.tr{ top:0; right:0; border-top:1px solid; border-right:1px solid; }
+
+/* =====================================================================
+   NAV
+   ===================================================================== */
+header.site-nav{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(11,20,32,0.88);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+}
+.nav-inner{
+  max-width:1100px; margin:0 auto; padding:16px 28px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.nav-mark{
+  font-family:var(--font-display); font-weight:700; font-size:14px;
+  letter-spacing:0.05em; color:var(--text-primary);
+  display:flex; align-items:center; gap:8px;
+}
+.nav-mark .dot{ width:8px; height:8px; background:var(--accent); display:inline-block; }
+.nav-links{ display:flex; gap:28px; }
+.nav-links a{
+  font-family:var(--font-mono); font-size:12px; letter-spacing:0.08em;
+  text-transform:uppercase; color:var(--text-muted);
+  transition:color 0.2s;
+}
+.nav-links a:hover{ color:var(--accent); }
+@media (max-width:640px){ .nav-links{ display:none; } }
+
+/* =====================================================================
+   HERO — title block styled like an engineering drawing sheet
+   ===================================================================== */
+.hero{
+  padding-top:150px; padding-bottom:70px;
+  border-bottom:1px solid var(--border-bright);
+}
+.titleblock{
+  border:1px solid var(--border-bright);
+  background:var(--bg-panel);
+  display:block;
+}
+.titleblock-main{ padding:44px; }
+.drawing-no{
+  font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+  letter-spacing:0.12em; margin-bottom:22px; display:flex; gap:18px; flex-wrap:wrap;
+}
+.drawing-no span b{ color:var(--text-muted); font-weight:500; }
+
+.hero h1{
+  font-family:var(--font-display); font-weight:800;
+  font-size:clamp(34px, 6vw, 58px);
+  line-height:1.05;
+  letter-spacing:-0.01em;
+  color:var(--text-primary);
+  text-transform:uppercase;
+}
+.hero h1 .accent{ color:var(--accent); }
+
+.hero .role{
+  margin-top:14px;
+  font-family:var(--font-mono);
+  color:var(--accent-2);
+  font-size:14px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+}
+
+.hero p.blurb{
+  margin-top:24px;
+  max-width:560px;
+  color:var(--text-muted);
+  font-size:15.5px;
+}
+
+.hero-actions{ margin-top:32px; display:flex; gap:14px; flex-wrap:wrap; }
+.btn{
+  font-family:var(--font-mono); font-size:12px; letter-spacing:0.08em;
+  text-transform:uppercase; padding:13px 22px; border:1px solid var(--border-bright);
+  transition:all 0.2s; display:inline-flex; align-items:center; gap:8px;
+}
+.btn-primary{ background:var(--accent); color:#0b1420; border-color:var(--accent); font-weight:700; }
+.btn-primary:hover{ background:transparent; color:var(--accent); }
+.btn-ghost{ color:var(--text-muted); }
+.btn-ghost:hover{ border-color:var(--accent-2); color:var(--accent-2); }
+
+/* photo slot placeholder */
+.photo-slot{
+  width:150px; height:150px;
+  border:1.5px dashed var(--border-bright);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; color:var(--text-dim); text-align:center;
+  font-family:var(--font-mono); font-size:10px; letter-spacing:0.06em;
+  text-transform:uppercase; padding:10px;
+  border-radius:50%;
+}
+.photo-slot svg{ width:26px; height:26px; opacity:0.6; }
+.photo-slot.square{ border-radius:2px; }
+
+/* =====================================================================
+   SPEC / ABOUT — datasheet style
+   ===================================================================== */
+.spec-grid{
+  display:grid; grid-template-columns:1.1fr 1fr; gap:50px;
+  margin-top:44px;
+}
+@media (max-width:800px){ .spec-grid{ grid-template-columns:1fr; } }
+
+.spec-copy p{ color:var(--text-muted); margin-bottom:16px; max-width:52ch; }
+.spec-copy strong{ color:var(--text-primary); font-weight:600; }
+
+.spec-table{ border:1px solid var(--border); }
+.spec-row{
+  display:grid; grid-template-columns:1fr 1.4fr;
+  border-bottom:1px solid var(--border);
+}
+.spec-row:last-child{ border-bottom:none; }
+.spec-row .k{
+  font-family:var(--font-mono); font-size:11px; letter-spacing:0.06em;
+  text-transform:uppercase; color:var(--text-dim);
+  padding:14px 16px; background:var(--bg-panel-2); border-right:1px solid var(--border);
+}
+.spec-row .v{ padding:14px 16px; font-size:13.5px; color:var(--text-primary); }
+.spec-row .v .gpa{ color:var(--accent-2); font-family:var(--font-mono); }
+
+/* =====================================================================
+   EXPERIENCE — circuit trace timeline
+   ===================================================================== */
+.trace{ position:relative; margin-top:50px; }
+.trace::before{
+  content:""; position:absolute; left:9px; top:6px; bottom:6px; width:2px;
+  background:repeating-linear-gradient(var(--border-bright), var(--border-bright) 6px, transparent 6px, transparent 11px);
+}
+.trace-item{ position:relative; padding-left:44px; margin-bottom:44px; }
+.trace-item:last-child{ margin-bottom:0; }
+.trace-node{
+  position:absolute; left:0; top:4px; width:20px; height:20px;
+  border:2px solid var(--accent); background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+}
+.trace-node::after{ content:""; width:6px; height:6px; background:var(--accent); }
+.trace-item .meta{
+  font-family:var(--font-mono); font-size:11px; color:var(--text-dim);
+  letter-spacing:0.06em; text-transform:uppercase; margin-bottom:6px;
+}
+.trace-item h3{ font-size:18px; color:var(--text-primary); font-weight:600; }
+.trace-item .org{ color:var(--accent-2); font-size:13px; margin-top:2px; font-family:var(--font-mono); }
+.trace-item ul{ margin-top:12px; }
+.trace-item ul li{
+  color:var(--text-muted); font-size:14px; margin-bottom:8px; padding-left:16px; position:relative; max-width:70ch;
+}
+.trace-item ul li::before{ content:"—"; position:absolute; left:0; color:var(--text-dim); }
+
+/* =====================================================================
+   PROJECTS — drawing-sheet cards
+   ===================================================================== */
+.project-grid{
+  display:grid; grid-template-columns:repeat(2, 1fr); gap:24px; margin-top:44px;
+}
+@media (max-width:760px){ .project-grid{ grid-template-columns:1fr; } }
+
+.project-card{
+  border:1px solid var(--border); background:var(--bg-panel);
+  display:flex; flex-direction:column;
+  transition:border-color 0.2s;
+}
+.project-card:hover{ border-color:var(--border-bright); }
+.project-card.featured{ grid-column:1 / -1; flex-direction:row; }
+@media (max-width:760px){ .project-card.featured{ flex-direction:column; } }
+
+.project-photo{
+  aspect-ratio:16/10;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/16px 16px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/16px 16px,
+    var(--bg-panel-2);
+}
+.project-card.featured .project-photo{
+  border-bottom:none; border-right:1px solid var(--border);
+  width:40%; aspect-ratio:auto;
+}
+@media (max-width:760px){ .project-card.featured .project-photo{ width:100%; aspect-ratio:16/10; } }
+
+.project-photo .photo-slot{ width:80px; height:80px; }
+.photo-slot-img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+.project-body{ padding:26px; flex:1; }
+.project-card.featured .project-body{ width:60%; }
+@media (max-width:760px){ .project-card.featured .project-body{ width:100%; } }
+
+.project-tag{
+  font-family:var(--font-mono); font-size:10px; color:var(--accent);
+  letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px;
+}
+.project-body h3{ font-size:16.5px; color:var(--text-primary); font-weight:600; line-height:1.3; }
+.project-body ul{ margin-top:12px; }
+.project-body ul li{
+  color:var(--text-muted); font-size:13.5px; margin-bottom:7px; padding-left:14px; position:relative;
+}
+.project-body ul li::before{ content:"•"; position:absolute; left:0; color:var(--accent-dim); }
+.chip-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; }
+.chip{
+  font-family:var(--font-mono); font-size:10px; padding:4px 8px;
+  border:1px solid var(--border); color:var(--text-dim); letter-spacing:0.04em;
+}
+
+/* =====================================================================
+   SKILLS — BOM (bill of materials) style
+   ===================================================================== */
+.bom{ margin-top:44px; border:1px solid var(--border); }
+.bom-head, .bom-row{
+  display:grid; grid-template-columns:60px 1fr 2fr; border-bottom:1px solid var(--border);
+}
+.bom-head{
+  background:var(--bg-panel-2); font-family:var(--font-mono); font-size:10.5px;
+  letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim);
+}
+.bom-head div, .bom-row div{ padding:12px 16px; }
+.bom-row:last-child{ border-bottom:none; }
+.bom-row .no{ font-family:var(--font-mono); color:var(--accent); font-size:12px; }
+.bom-row .cat{ font-size:13.5px; color:var(--text-primary); font-weight:500; }
+.bom-row .items{ font-size:13px; color:var(--text-muted); }
+
+.skill-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:28px; }
+.skill-tags .chip{ color:var(--text-muted); }
+
+/* =====================================================================
+   CERTIFICATIONS — stamp style
+   ===================================================================== */
+.cert-grid{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+  gap:18px; margin-top:44px;
+}
+.cert-card{
+  border:1px solid var(--border); padding:20px; position:relative;
+}
+.cert-card::before{
+  content:"✓"; position:absolute; top:14px; right:14px;
+  width:22px; height:22px; border:1px solid var(--accent-2); color:var(--accent-2);
+  display:flex; align-items:center; justify-content:center; font-size:12px; border-radius:50%;
+}
+.cert-card h4{ font-size:14px; color:var(--text-primary); font-weight:600; max-width:85%; line-height:1.35; }
+.cert-card .by{ font-family:var(--font-mono); font-size:11px; color:var(--text-dim); margin-top:10px; text-transform:uppercase; letter-spacing:0.05em; }
+
+/* =====================================================================
+   MISC STRIP — languages / passions / extracurricular
+   ===================================================================== */
+.misc-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:44px; }
+@media (max-width:760px){ .misc-grid{ grid-template-columns:1fr; } }
+.misc-block h4{
+  font-family:var(--font-mono); font-size:11px; color:var(--accent);
+  text-transform:uppercase; letter-spacing:0.1em; margin-bottom:14px;
+}
+.misc-block ul li{ color:var(--text-muted); font-size:14px; margin-bottom:8px; }
+.misc-block ul li b{ color:var(--text-primary); font-weight:500; }
+
+/* =====================================================================
+   CONTACT — connector pinout style
+   ===================================================================== */
+.contact-section{ border-bottom:none; padding-bottom:60px; }
+.pinout{
+  margin-top:44px; border:1px solid var(--border-bright);
+  display:grid; grid-template-columns:repeat(3,1fr);
+}
+@media (max-width:700px){ .pinout{ grid-template-columns:1fr; } }
+.pin{
+  padding:30px 26px; border-right:1px solid var(--border);
+  transition:background 0.2s;
+}
+.pin:last-child{ border-right:none; }
+.pin:hover{ background:var(--bg-panel); }
+.pin .pin-no{ font-family:var(--font-mono); font-size:11px; color:var(--text-dim); }
+.pin .pin-label{ font-family:var(--font-mono); font-size:11px; color:var(--accent); text-transform:uppercase; letter-spacing:0.08em; margin:10px 0 6px; }
+.pin .pin-value{ font-size:14.5px; color:var(--text-primary); word-break:break-word; }
+
+footer{
+  text-align:center; padding:34px 0; font-family:var(--font-mono);
+  font-size:11px; color:var(--text-dim); letter-spacing:0.05em;
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<header class="site-nav">
+  <div class="nav-inner">
+    <div class="nav-mark"><span class="dot"></span> SHRAVAN H SALIAN</div>
+    <nav class="nav-links">
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===================== HERO / TITLE BLOCK ===================== -->
+<section class="hero">
+  <div class="wrap">
+    <div class="titleblock">
+      <div class="titleblock-main">
+        <h1>Shravan H<br><span class="accent">Salian</span></h1>
+        <div class="role">Mechatronics Engineer — Robotics · Embedded Systems </div>
+        <p class="blurb">M.Tech Mechatronics candidate at NITK Surathkal building electromechanical systems end to end, from actuator-level control and embedded firmware to neural-network motion planning and PLM/AI tooling used in industry.</p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">View Projects</a>
+          <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ABOUT / SPEC SHEET ===================== -->
+<section id="about">
+  <div class="wrap">
+    <span class="eyebrow">01 — Specifications</span>
+    <h2 class="section-title">About</h2>
+    <div class="spec-grid">
+      <div class="spec-copy">
+        <p>I design and build cyber-physical systems - the kind that sit between mechanical hardware, embedded control, and increasingly, machine learning. My recent work spans a <strong>12-DOF quadruped robot with a neural-network inverse-kinematics solver</strong>, PLM automation using AI at Eaton, and automated systems.</p>
+        <p>I like problems where <strong>mechanical design, electronics, and software</strong> have to be solved together — not in isolation. Currently finishing my M.Tech in Mechatronics Engineering at NITK Surathkal.</p>
+      </div>
+      <div class="spec-table">
+        <div class="spec-row"><div class="k">Degree</div><div class="v">M.Tech, Mechatronics Engineering<br><span class="gpa">8.10 GPA</span> · NITK Surathkal · 2024–2026</div></div>
+        <div class="spec-row"><div class="k">Prior Degree</div><div class="v">B.E, Electronics &amp; Communication<br><span class="gpa">7.25 GPA</span> · VCET, Puttur · 2021–2024</div></div>
+        <div class="spec-row"><div class="k">Diploma</div><div class="v">Electronics &amp; Communication<br><span class="gpa">79%</span> · Vivekananda Polytechnic · 2018–2021</div></div>
+        <div class="spec-row"><div class="k">Based In</div><div class="v">Karnataka, India</div></div>
+        <div class="spec-row"><div class="k">Languages</div><div class="v">English, Kannada, Tulu, Hindi</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== EXPERIENCE ===================== -->
+<section id="experience">
+  <div class="wrap">
+    <span class="eyebrow">02 — Internships</span>
+    <h2 class="section-title">Experience</h2>
+    <div class="trace">
+
+      <div class="trace-item">
+        <div class="trace-node"></div>
+        <div class="meta">May 2025 — Jul 2025</div>
+        <h3>PLM Intern</h3>
+        <div class="org">Eaton India Innovation Centre, Magarpatta City, Pune</div>
+        <ul>
+          <li>Worked on the AI Spec Reader project, automating attribute extraction from engineering drawings using AI tools.</li>
+          <li>Enhanced prompt design to guide the AI system in accurately reading 6 critical attributes from technical drawings.</li>
+          <li>Collaborated with teams using Enovia and Palantir to integrate and test the solution.</li>
+          <li>Improved attribute recognition accuracy from <b style="color:var(--accent)">78% to 96%</b> by redesigning prompt strategies and optimizing input-output logic.</li>
+          <li>Contributed to improving the digital thread and reducing manual engineering effort across departments.</li>
+        </ul>
+        <img src="images/eaton-hitl-review-1.png" alt="Recreated mockup of the AI Spec Reader human-in-the-loop review interface" style="width:100%;max-width:480px;border-radius:4px;border:1px solid var(--border);margin-top:12px;display:block;">
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);margin-top:8px;">Recreated mockup — original UI is confidential; product/part data shown is placeholder, not real Eaton data.</div>
+      </div>
+
+      <div class="trace-item">
+        <div class="trace-node"></div>
+        <div class="meta">Aug 2023 — Sep 2023</div>
+        <h3>Research Intern</h3>
+        <div class="org">National Institute of Technology Karnataka, Surathkal</div>
+        <ul>
+          <li>Designed and fabricated a Cyber-Physical System based Garbage Monitor and Segregator.</li>
+          <li>Built a system that auto-opens on arrival, segregates wet/dry waste, displays fill level, and detects toxic fumes using ESP8266 and ThingsBoard.</li>
+        </ul>
+        <img src="images/waste-segregator-1.jpg" alt="Cyber-physical garbage monitor and segregator prototype" style="width:180px;border-radius:4px;border:1px solid var(--border);margin-top:12px;display:block;">
+      </div>
+
+      <div class="trace-item">
+        <div class="trace-node"></div>
+        <div class="meta">Sep 2021 — Oct 2021</div>
+        <h3>Intern</h3>
+        <div class="org">Vitvara Technologies, Mangalore</div>
+        <ul>
+          <li>PCB design and fabrication, plus hardware design and testing.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROJECTS ===================== -->
+<section id="projects">
+  <div class="wrap">
+    <span class="eyebrow">03 — Selected Work</span>
+    <h2 class="section-title">Projects</h2>
+
+    <div class="project-grid">
+
+      <div class="project-card featured">
+        <div class="project-photo">
+          <img src="images/quadruped-1.jpg" class="photo-slot-img" alt="12-DOF quadruped robot standing">
+        </div>
+        <div class="project-body">
+          <div class="project-tag">2026 · Flagship Project</div>
+          <h3>12-DOF Quadruped Robot Platform</h3>
+          <ul>
+            <li>Designed and fabricated a 12-DOF quadruped, integrating custom Quasi-Direct Drive (QDD) actuators with a 9:1 two-stage AT3 belt-pulley transmission delivering 7.28 Nm peak joint torque.</li>
+            <li>Developed an asynchronous 200 Hz software control loop orchestrating 12 Field Oriented Controllers (FOC) across four independent 5 Mbps CAN-FD buses.</li>
+            <li>Programmed and tuned low-level control systems to execute dynamic motion primitives, including 20-cycle squats, 10-cycle crawl gaits, and 8-cycle trot gaits.</li>
+            <li>Verified structural integrity via FEA and empirical testing, supporting an additional 4.0 kg payload (50% of net body mass) while maintaining ±1.5° pitch/roll stability using combined PID-impedance control.</li>
+            <li>Developed a ROS2-based software architecture for robot communication, integrating URDF models, TF2 transforms, and RViz2 for visualization and debugging. Simulated locomotion in Gazebo with ros2_control prior to hardware deployment.</li>
+          </ul>
+          <div class="chip-row">
+            <span class="chip">QDD Actuators</span><span class="chip">CAN-FD</span><span class="chip">FOC</span><span class="chip">FEA</span><span class="chip">ROS2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-photo">
+          <img src="images/ann-ik-1.jpg" class="photo-slot-img" style="object-fit:contain;background:#111;" alt="Quadruped leg hardware, workspace plots, and neural network validation results">
+        </div>
+        <div class="project-body">
+          <div class="project-tag">2026</div>
+          <h3>Neural Network–Based Inverse Kinematics Control for Quadruped Robot</h3>
+          <ul>
+            <li>Engineered an 18→128→128→64→12 Multilayer Perceptron (MLP) trained on a 100,000-sample forward-kinematics dataset, completely eliminating mathematical workspace singularities.</li>
+            <li>Deployed the trained network onto a Raspberry Pi 4 edge device, achieving a 0.8 ms inference time to replace traditional numerical solvers (which typically incur 12–250 ms latencies).</li>
+            <li>Validated model performance across full joint spaces, demonstrating a 99% workspace success rate and a 1.2° mean joint angle prediction error.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">Raspberry Pi 4</span><span class="chip">Neural Networks</span><span class="chip">MLP</span></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-photo">
+          <img src="images/amr-1.png" class="photo-slot-img" alt="Autonomous mobile robot simulation in RViz and Gazebo">
+        </div>
+        <div class="project-body">
+          <div class="project-tag">2026</div>
+          <h3>Autonomous Mobile Robot Simulation</h3>
+          <ul>
+            <li>Modeled a differential-drive mobile robot using URDF/xacro with precise inertial, visual, collision, and sensor joint properties.</li>
+            <li>Integrated ros2_control (diff_drive_controller) and simulated 2D LiDAR and camera plugins in Gazebo Classic for real-time physics and odometry processing.</li>
+            <li>Configured SLAM Toolbox for 2D mapping and Nav2 stack with twist_mux for autonomous path planning, obstacle avoidance, and teleoperation override.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">ROS 2 Humble</span><span class="chip">Gazebo</span><span class="chip">Nav2</span><span class="chip">SLAM Toolbox</span></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-photo">
+          <img src="images/dental-rig-1.jpg" class="photo-slot-img" alt="Dental aligner fatigue test rig">
+        </div>
+        <div class="project-body">
+          <div class="project-tag">2026</div>
+          <h3>Dental — Tooth Retainer/Aligner Fatigue Test Rig</h3>
+          <ul>
+            <li>Architected an automated electromechanical rotary rig to simulate cyclic mastication loading, testing up to 4 aligners simultaneously.</li>
+            <li>Developed dual-core ESP32 FreeRTOS firmware isolating 3,200 PPR motor kinematics from data logging for zero-latency operation at 20 RPM.</li>
+            <li>Logged synchronized 6-column peak force data via SPI Micro SD, supporting uninterrupted runs up to 23.3 days (&gt;670,000 cycles).</li>
+            <li>Built a PC-independent control interface with a 20x4 LCD, 4x4 keypad, and Hall-effect sensor for auto zero-point calibration and live safe-pause.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">ESP32</span><span class="chip">FreeRTOS</span><span class="chip">SPI SD Logging</span></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-photo">
+          <img src="images/tripod-1.png" class="photo-slot-img" alt="Motorized camera tripod">
+        </div>
+        <div class="project-body">
+          <div class="project-tag">2025</div>
+          <h3>Motorized Tripod — Complete Product Design &amp; Development</h3>
+          <ul>
+            <li>Led the full PDD process from scratch: customer need analysis, spec definition, concept generation, screening, and product architecture.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">PDD Process</span><span class="chip">Concept Design</span></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-body">
+          <div class="project-tag">2025</div>
+          <h3>2-Degree-of-Freedom Robotic Arm</h3>
+          <ul>
+            <li>Designed a 2-DOF arm (rotational + prismatic joint) for pick-and-place inventory handling using servo actuation and a pulley-driven linear stage.</li>
+            <li>Demonstrated robotic kinematics, workspace planning, and embedded actuation control.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">Servo Control</span><span class="chip">Kinematics</span></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-photo">
+          <img src="images/tin-can-1.png" class="photo-slot-img" alt="Automated tin can filling mechanism prototype">
+        </div>
+        <div class="project-body">
+          <div class="project-tag">2024</div>
+          <h3>Automated Tin Can Filling Mechanism</h3>
+          <ul>
+            <li>Built a custom LVDT from scratch for linear displacement sensing.</li>
+            <li>Microcontroller-driven system logic with a Geneva mechanism for indexed rotation.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">LVDT</span><span class="chip">Geneva Mechanism</span></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-photo">
+          <img src="images/ecs-bondgraph-1.png" class="photo-slot-img" style="object-fit:contain;background:#fff;" alt="Bond graph model of aircraft cabin environmental control system">
+        </div>
+        <div class="project-body">
+          <div class="project-tag">2024</div>
+          <h3>Environmental Control System — Bond Graph Modeling of Aircraft Cabin</h3>
+          <ul>
+            <li>Built a Bond Graph simulation of an aircraft cabin ECS in MATLAB Simulink and 20SIM to regulate pressure, temperature, and airflow.</li>
+            <li>Simulated multi-domain energy exchange under varying operational conditions.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">MATLAB Simulink</span><span class="chip">20SIM</span></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-photo">
+          <img src="images/cps-industrial-1.png" class="photo-slot-img" alt="Cyber-physical industrial automation setup">
+        </div>
+        <div class="project-body">
+          <div class="project-tag">2024</div>
+          <h3>Cyber-Physical System Based Industrial Automation</h3>
+          <ul>
+            <li>Integrated sensors, actuators, ESP8266, and Google Sheets for real-time monitoring and control.</li>
+            <li>Dynamically actuated based on environmental conditions to improve safety and workflow.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">ESP8266</span><span class="chip">IoT</span></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-body">
+          <div class="project-tag">2022</div>
+          <h3>Secure Car Ignition System</h3>
+          <ul>
+            <li>Dual-factor RFID + fingerprint authentication with SMS alert on unauthorized access, via Arduino Nano and GSM.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">Arduino Nano</span><span class="chip">GSM</span></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-body">
+          <div class="project-tag">2021</div>
+          <h3>Dual Axis Solar Tracker</h3>
+          <ul>
+            <li>A 2-axis tracker that autonomously follows the sun's position for optimal panel alignment and energy efficiency.</li>
+          </ul>
+          <div class="chip-row"><span class="chip">Solar Energy</span><span class="chip">Servo Control</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SKILLS ===================== -->
+<section id="skills">
+  <div class="wrap">
+    <span class="eyebrow">05 - Skillset</span>
+    <h2 class="section-title">Skills</h2>
+
+    <div class="bom">
+      <div class="bom-head"><div>No.</div><div>Category</div><div>Items</div></div>
+      <div class="bom-row"><div class="no">01</div><div class="cat">Simulation &amp; Modeling</div><div class="items">Festo Fluid-Sim (Pneumatic &amp; Hydraulic), MATLAB Simulink, AMESIM, 20SIM, RoboDK</div></div>
+      <div class="bom-row"><div class="no">02</div><div class="cat">Circuit &amp; PCB</div><div class="items">pSpice, LT-Spice, KiCAD, Electric (VLSI Design)</div></div>
+      <div class="bom-row"><div class="no">03</div><div class="cat">Embedded / Control</div><div class="items">STM32, Keil uVision 4, LogixPro, Factory IO</div></div>
+      <div class="bom-row"><div class="no">04</div><div class="cat">Programming</div><div class="items">C, Embedded C, Verilog, Java, MATLAB Scripting, Python</div></div>
+      <div class="bom-row"><div class="no">05</div><div class="cat">Robotics</div><div class="items">ROS2, RViz2, Gazebo, ros2_control, MoveIt2, Navigation2 (Nav2), SLAM Toolbox, URDF, Xacro</div></div>
+    </div>
+
+    <div class="skill-tags">
+      <span class="chip">Technical Communication</span><span class="chip">Problem Solving</span><span class="chip">Critical Thinking</span><span class="chip">Time Management</span><span class="chip">Root Cause Analysis</span><span class="chip">Adaptability</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CERTIFICATIONS ===================== -->
+<section id="certifications">
+  <div class="wrap">
+    <span class="eyebrow">05 — Verified</span>
+    <h2 class="section-title">Certifications</h2>
+    <div class="cert-grid">
+      <div class="cert-card"><h4>AMESIM</h4><div class="by">Siemens @ NITK · 2025</div></div>
+      <div class="cert-card"><h4>Microcontroller Embedded C Programming</h4><div class="by">Udemy · 2024</div></div>
+      <div class="cert-card"><h4>Hardware Modeling Using Verilog</h4><div class="by">NPTEL · 2023</div></div>
+      <div class="cert-card"><h4>Introduction to Java</h4><div class="by">Coursera · 2023</div></div>
+      <div class="cert-card"><h4>Introduction to Internet of Things</h4><div class="by">NPTEL · 2023</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MISC: Passions / Extracurricular ===================== -->
+<section id="misc">
+  <div class="wrap">
+    <span class="eyebrow">06 — Beyond The Bench</span>
+    <h2 class="section-title">Outside Engineering</h2>
+    <div class="misc-grid">
+      <div class="misc-block">
+        <h4>Passions</h4>
+        <ul><li>Sketching</li><li>Listening to Music</li><li>Shuttle Badminton</li><li>Videography</li></ul>
+      </div>
+      <div class="misc-block">
+        <h4>Extracurricular</h4>
+        <ul><li><b>Brown II</b> — Belt holder in Karate</li><li><b>Rajyapuraskar</b> — Scout</li></ul>
+      </div>
+      <div class="misc-block">
+        <h4>Languages</h4>
+        <ul><li><b>English</b> — Proficient</li><li><b>Kannada</b> — Proficient</li><li><b>Tulu</b> — Proficient</li><li><b>Hindi</b> — Working proficiency</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section id="contact" class="contact-section">
+  <div class="wrap">
+    <span class="eyebrow">07 — Connector Pinout</span>
+    <h2 class="section-title">Get In Touch</h2>
+    <div class="pinout">
+      <a class="pin" href="mailto:shravanhsalian1111@gmail.com">
+        <div class="pin-no">PIN 01</div>
+        <div class="pin-label">Email</div>
+        <div class="pin-value">shravanhsalian1111@gmail.com</div>
+      </a>
+      <a class="pin" href="tel:+917090955479">
+        <div class="pin-no">PIN 02</div>
+        <div class="pin-label">Phone</div>
+        <div class="pin-value">+91 7090955479</div>
+      </a>
+      <a class="pin" href="https://www.linkedin.com/in/shravan-h-salian/" target="_blank" rel="noopener">
+        <div class="pin-no">PIN 03</div>
+        <div class="pin-label">LinkedIn</div>
+        <div class="pin-value">/in/shravan-h-salian</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 SHRAVAN H SALIAN 
+</footer>
+
+</body>
+</html>
