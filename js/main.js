@@ -158,12 +158,14 @@ safe('lightbox', () => {
     last = document.activeElement;
     lb.classList.toggle('single', set.length < 2);
     lb.classList.add('open');
+    document.documentElement.classList.add('lb-lock'); // stop the page scrolling behind the viewer
     document.dispatchEvent(new Event('lightbox:open'));
     show(Math.max(0, els.indexOf(el)));
     lb.querySelector('.lb-close').focus();
   };
   const close = () => {
     lb.classList.remove('open');
+    document.documentElement.classList.remove('lb-lock');
     stopVideo();
     if (last) last.focus();
   };
@@ -189,7 +191,11 @@ safe('lightbox', () => {
   });
   // Swipe left/right on touch screens.
   let x0 = null, y0 = 0;
-  lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  lb.addEventListener('touchstart', e => {
+    // A drag that starts on the video is the user scrubbing its seek bar, not a swipe.
+    if (e.target.closest('video')) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, { passive: true });
   lb.addEventListener('touchend', e => {
     if (x0 === null || set.length < 2) return;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
