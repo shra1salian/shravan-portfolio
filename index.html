@@ -26,6 +26,12 @@
      Originals stay in images/. For a new image, add a .webp copy to
      images/web/ (or point the <img> straight at the original file).
      Add data-lb to any <img> to make it open full-screen on click.
+     Project photos and video posters/thumbnails: images/web/projects/
+     (name.webp = full size, name-t.webp = thumbnail). Videos: videos/.
+     Everything with data-lb inside one data-gallery element opens as a
+     swipeable set; <a class="tile vid" data-type="video"> adds a clip.
+     The resume is ShravanSalianResume.pdf in the root: overwrite that
+     file to update it.
   3. CODE TEXTURE: the faded code lines (<pre class="code">) are pure
      decoration (aria-hidden). One language per section: ROS2 Python,
      CUDA/C++, URDF XML, C, YAML and bash. Lines wrapped in
@@ -200,7 +206,7 @@ img[data-lb]{ cursor:zoom-in; }
 .nav-links a:hover, .nav-links a.active{ color:var(--ink); }
 .nav-links a.active::after{ content:""; position:absolute; left:10px; right:10px; bottom:1px; height:2px; background:var(--accent); }
 .nav-toggle{ display:none; width:44px; height:44px; border:1.5px solid var(--ink); background:none; color:var(--ink); font-size:20px; cursor:pointer; }
-@media (max-width:1060px){
+@media (max-width:1100px){
   .nav-toggle{ display:block; }
   .nav-links{
     position:fixed; top:64px; left:0; right:0; flex-direction:column;
@@ -210,6 +216,7 @@ img[data-lb]{ cursor:zoom-in; }
   .nav-links.open{ transform:none; }
   .nav-links a{ padding:14px 4px; border-bottom:1px solid var(--line); font-size:13px; }
   .nav-links a.active::after{ display:none; }
+  .nav-links a.nav-cv{ margin:12px 0 0; text-align:center; }
 }
 
 /* =====================================================================
@@ -241,7 +248,7 @@ img[data-lb]{ cursor:zoom-in; }
 .h-photo img{ object-position:50% 35%; }
 .h-tag{ position:absolute; inset:0; z-index:2; pointer-events:none; }
 .h-tag .ko{ position:absolute; }
-.h-tag .l3{ left:31%; top:-.46em; }
+.h-tag .l3{ left:50%; top:-.46em; } /* clear of the face in the photo */
 .h-tag .l4{ left:3%; top:47%; }
 .h-blurb{ position:absolute; left:calc(66% - 96px); top:24%; z-index:3; width:min(370px, 31%); }
 
@@ -257,8 +264,8 @@ img[data-lb]{ cursor:zoom-in; }
   position:absolute; right:var(--pad); bottom:22px; z-index:1; pointer-events:none;
   font-family:var(--mono); font-size:11px; line-height:1.7; color:var(--c-base); text-align:right; letter-spacing:.03em;
 }
-@media (max-width:980px){
-  .ik-readout{ display:none; }
+@media (max-width:980px){ .ik-readout{ display:none; } }
+@media (max-width:1120px){
   .h-blurb{ position:relative; left:auto; top:auto; width:min(560px, 62%); margin:-36px 0 0 5%; }
 }
 
@@ -469,15 +476,95 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
 /* =====================================================================
    LIGHTBOX
    ===================================================================== */
+/* =====================================================================
+   MEDIA: autoplay video frames + thumbnail strips
+   ===================================================================== */
+a[data-lb]{ cursor:zoom-in; }
+.vid-frame{ position:relative; background:#16171a; }
+.vid-frame video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.vid-tag{
+  position:absolute; left:14px; top:14px; z-index:2; pointer-events:none;
+  display:flex; align-items:center; gap:8px; padding:5px 10px;
+  font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  background:rgba(17,18,20,.8); color:#fff;
+}
+.vid-tag i{ width:7px; height:7px; border-radius:50%; background:var(--accent); animation:blink 2.4s infinite; }
+.vid-open{ position:absolute; inset:0; z-index:1; display:flex; align-items:flex-end; justify-content:flex-end; padding:12px; }
+.vid-open span{
+  font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+  background:var(--paper-2); color:var(--ink); padding:6px 10px;
+  opacity:0; transform:translateY(4px); transition:opacity .25s, transform .25s;
+}
+.vid-frame:hover .vid-open span, .vid-open:focus-visible span{ opacity:1; transform:none; }
+@media (hover:none){ .vid-open span{ opacity:1; transform:none; } }
+.play{
+  position:absolute; left:50%; top:50%; width:70px; height:70px; margin:-35px 0 0 -35px; border-radius:50%;
+  background:var(--accent); box-shadow:0 10px 30px rgba(0,0,0,.25); display:none;
+}
+.play::after{ content:""; position:absolute; left:28px; top:22px; border-style:solid; border-width:13px 0 13px 21px; border-color:transparent transparent transparent #fff; }
+.vid-frame.static .play{ display:block; }   /* autoplay off (reduced motion / data saver) or refused */
+
+.strip{ margin-top:34px; }
+.strip + .code{ margin-top:18px; }
+.strip-head{ display:flex; justify-content:space-between; gap:12px; padding:10px 0 12px; border-top:1px solid var(--line); font-family:var(--mono); font-size:12px; color:var(--muted); letter-spacing:.04em; }
+.strip-head b{ color:#557d62; font-weight:500; }
+.strip-row{ display:grid; grid-template-columns:repeat(var(--cols, 6), minmax(0,1fr)); gap:10px; }
+.strip-row.compact{ --cols:3; gap:8px; margin-top:18px; }
+.tile{ position:relative; display:block; aspect-ratio:4/3; overflow:hidden; background:var(--box); }
+.tile img{ width:100%; height:100%; object-fit:cover; transition:transform .6s; }
+.tile.fit{ background:#1b1c1f; }
+.tile.fit img{ object-fit:contain; }
+.tile.fit.light{ background:#fff; box-shadow:inset 0 0 0 1px var(--line); }
+.tile:hover img{ transform:scale(1.06); }
+.tile-cap{
+  position:absolute; left:0; right:0; bottom:0; padding:22px 8px 6px;
+  font-family:var(--mono); font-size:10.5px; line-height:1.3; color:#fff;
+  background:linear-gradient(rgba(17,18,20,0), rgba(17,18,20,.85));
+}
+.strip-row.compact .tile-cap{ font-size:10px; padding:16px 6px 5px; }
+.tile .dur{ position:absolute; top:6px; right:6px; z-index:1; font-family:var(--mono); font-size:10.5px; background:var(--accent); color:#fff; padding:2px 6px; }
+.tile.vid::before{
+  content:""; position:absolute; left:50%; top:44%; z-index:1; width:38px; height:38px; margin:-19px 0 0 -19px; border-radius:50%;
+  background:rgba(250,250,248,.94); transition:transform .25s;
+}
+.tile.vid::after{ content:""; position:absolute; left:50%; top:44%; z-index:1; margin:-7px 0 0 -4px; border-style:solid; border-width:7px 0 7px 12px; border-color:transparent transparent transparent var(--ink); }
+.tile.vid:hover::before{ transform:scale(1.12); }
+
+/* wide "feature" build card (video + text) */
+.build.feature{ grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:44px; align-items:start; }
+.build.feature > .ph{ aspect-ratio:848/464; }
+.build.feature .meta{ margin-top:0; }
+/* two overlapping photos in a job row */
+.job-duo{ position:relative; padding-bottom:26%; }
+.job-duo .ph{ aspect-ratio:1; }
+.job-duo .ph img{ position:absolute; inset:0; transition:transform .7s; }
+.job-duo .ph:hover img{ transform:scale(1.04); }
+.job-duo .inset{ position:absolute; left:-16%; bottom:0; width:58%; aspect-ratio:4/3; border:6px solid var(--paper-2); }
+/* resume button in the nav */
+.nav-links a.nav-cv{ margin-left:10px; border:1.5px solid var(--ink); color:var(--ink); padding:7px 12px; }
+.nav-links a.nav-cv:hover{ background:var(--ink); color:var(--paper-2); }
+
+/* =====================================================================
+   LIGHTBOX (images + videos, swipeable sets)
+   ===================================================================== */
 #lightbox{
-  position:fixed; inset:0; z-index:300; background:rgba(17,18,20,.93);
-  display:flex; align-items:center; justify-content:center; padding:40px;
-  opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s; cursor:zoom-out;
+  position:fixed; inset:0; z-index:300; background:rgba(17,18,20,.94);
+  display:flex; align-items:center; justify-content:center; padding:56px 76px 64px;
+  opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s;
 }
 #lightbox.open{ opacity:1; visibility:visible; }
-#lightbox img{ max-width:100%; max-height:85vh; }
-#lightbox .cap{ position:absolute; bottom:20px; left:0; right:0; text-align:center; font-family:var(--mono); font-size:12px; color:#b9bcc2; padding:0 20px; }
-#lightbox button{ position:absolute; top:18px; right:22px; background:none; border:1.5px solid var(--paper-2); color:var(--paper-2); width:44px; height:44px; font-size:18px; cursor:pointer; }
+.lb-stage{ display:flex; align-items:center; justify-content:center; max-width:100%; max-height:100%; cursor:zoom-out; touch-action:pan-y; }
+.lb-stage img, .lb-stage video{ max-width:100%; max-height:calc(100vh - 120px); max-height:calc(100svh - 120px); display:block; }
+.lb-stage video{ background:#000; cursor:auto; }
+#lightbox.is-video img, #lightbox:not(.is-video) video{ display:none; }
+.lb-bar{ position:absolute; bottom:18px; left:0; right:0; display:flex; justify-content:center; gap:16px; padding:0 20px; font-family:var(--mono); font-size:12px; color:#b9bcc2; text-align:center; }
+.lb-count{ color:var(--accent); white-space:nowrap; }
+#lightbox button{ position:absolute; background:none; border:1.5px solid var(--paper-2); color:var(--paper-2); width:44px; height:44px; font-size:18px; cursor:pointer; transition:background .2s, color .2s; }
+#lightbox button:hover{ background:var(--paper-2); color:var(--ink); }
+.lb-close{ top:18px; right:22px; }
+.lb-nav{ top:50%; margin-top:-22px; font-size:26px !important; line-height:1; }
+.lb-prev{ left:18px; } .lb-next{ right:18px; }
+#lightbox.single .lb-nav, #lightbox.single .lb-count{ display:none; }
 
 /* =====================================================================
    RESPONSIVE
@@ -496,6 +583,10 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
   .spread-text .meta{ margin-top:18px; }
   .edu-row{ grid-template-columns:minmax(0,1fr); }
   .minis{ grid-template-columns:minmax(0,1fr); }
+  .strip-row{ --cols:4 !important; }
+  .strip-row.compact{ --cols:3 !important; }
+  .build.feature{ grid-template-columns:minmax(0,1fr); gap:0; }
+  .build.feature .build-body{ margin-top:18px; }
   .job-grid{ grid-template-columns:minmax(0,1fr) 220px; gap:30px; }
 }
 @media (max-width:760px){
@@ -536,6 +627,19 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
   .spread{ margin-bottom:84px; }
   .specs b{ font-size:44px; }
   .builds{ grid-template-columns:minmax(0,1fr); gap:56px; }
+  .strip-row:not(.compact){
+    display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;
+    margin:0 calc(var(--pad) * -1); padding:0 var(--pad) 4px; scroll-padding:0 var(--pad);
+  }
+  .strip-row:not(.compact)::-webkit-scrollbar{ display:none; }
+  .strip-row:not(.compact) > li{ flex:0 0 44%; scroll-snap-align:start; }
+  .strip-head span::after{ content:"  · swipe →"; }
+  .job-duo{ max-width:340px; padding-bottom:30%; }
+  .job-duo .inset{ left:auto; right:-12px; }
+  #lightbox{ padding:60px 10px 70px; }
+  .lb-nav{ top:auto; bottom:12px; margin:0; }
+  .lb-prev{ left:12px; } .lb-next{ right:12px; }
+  .lb-bar{ bottom:24px; padding:0 64px; flex-direction:column; gap:2px; }
 
   .edu-card{ grid-template-columns:110px minmax(0,1fr); gap:18px; }
 
@@ -584,6 +688,7 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
       <a href="#skills"><span>05</span>Skills</a>
       <a href="#beyond"><span>06</span>Beyond</a>
       <a href="#contact"><span>07</span>Contact</a>
+      <a href="ShravanSalianResume.pdf" class="nav-cv" target="_blank" rel="noopener">Resume ↓</a>
     </nav>
   </div>
 </header>
@@ -621,6 +726,7 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
       <div class="h-cta reveal">
         <a href="#projects" class="arrow-link accent">&gt; View projects &lt;</a>
         <a href="#contact" class="arrow-link">&gt; Open a channel &lt;</a>
+        <a href="ShravanSalianResume.pdf" class="arrow-link" target="_blank" rel="noopener">&gt; Resume (PDF) &lt;</a>
         <div class="socials">
           <a href="https://github.com/shra1salian" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
           <a href="https://www.linkedin.com/in/shravan-h-salian/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a>
@@ -691,13 +797,15 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
         <div class="job-grid no-photo">
           <div>
             <div class="job-head"><h3>Addverb Technologies</h3><span class="when"><i class="dot"></i>OCT 2026 — PRESENT</span></div>
-            <p class="job-role">Graduate Engineer Trainee — Advanced Robotics</p>
+            <p class="job-role">Graduate Engineer Trainee — Advanced Robotics · Noida</p>
             <ul class="cmt-list">
               <li>Working on indoor and outdoor navigation for quadruped robots.</li>
-              <li><b>Own the outdoor navigation stack</b>, built on visual-inertial odometry (VIO), CUDA and GPS/GNSS.</li>
-              <li>Part of the team building the indoor navigation stack with LiDAR and depth cameras.</li>
+              <li><b>Own the outdoor autonomous navigation stack</b>: cuVSLAM visual-inertial odometry (CUDA), an Intel RealSense depth camera and u-blox GNSS, fused through a factor-graph state estimator.</li>
+              <li>Implement MPPI-based local planning for obstacle-aware navigation.</li>
+              <li>Part of the team building the indoor navigation stack with Livox LiDAR and depth cameras.</li>
+              <li>Work on RL-based locomotion policies for legged robots in Isaac Gym.</li>
             </ul>
-            <div class="chips"><span class="chip">VIO</span><span class="chip">CUDA</span><span class="chip">GPS / GNSS</span><span class="chip">LiDAR</span><span class="chip">Depth camera</span><span class="chip">Quadruped robots</span></div>
+            <div class="chips"><span class="chip">VIO · cuVSLAM</span><span class="chip">CUDA</span><span class="chip">GPS / GNSS · u-blox</span><span class="chip">RealSense</span><span class="chip">Factor graph</span><span class="chip">MPPI</span><span class="chip">Livox LiDAR</span><span class="chip">Isaac Gym</span><span class="chip">Quadruped robots</span></div>
           </div>
         </div>
         <div class="code" aria-hidden="true">}</div>
@@ -725,7 +833,7 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
         <div class="code" aria-hidden="true">}</div>
       </article>
 
-      <article class="job reveal">
+      <article class="job reveal" data-gallery>
         <div class="code" aria-hidden="true"><span class="k">void</span> <span class="f">nit_karnataka_surathkal</span>() {</div>
         <div class="job-grid">
           <div>
@@ -736,7 +844,10 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
               <li>The system auto-opens on approach, segregates wet and dry waste, displays fill level, and detects toxic fumes (ESP8266 + ThingsBoard).</li>
             </ul>
           </div>
-          <figure class="job-photo sq ph"><img src="images/web/waste-segregator-1.webp" loading="lazy" data-lb alt="Cyber-physical garbage monitor and segregator prototype"></figure>
+          <figure class="job-duo">
+            <div class="ph"><img src="images/web/waste-segregator-1.webp" loading="lazy" data-lb data-cap="Garbage monitor and segregator prototype" alt="Cyber-physical garbage monitor and segregator prototype"></div>
+            <div class="ph inset"><img src="images/web/projects/waste-lid-open-t.webp" data-full="images/web/projects/waste-lid-open.webp" loading="lazy" data-lb data-cap="Lid open" alt="The segregator with its lid open"></div>
+          </figure>
         </div>
         <div class="code" aria-hidden="true">}</div>
       </article>
@@ -771,11 +882,15 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
       <p class="sub">Legged robots, kinematics software, embedded test rigs and the builds that got me here.</p>
     </header>
 
-    <!-- FLAGSHIP -->
-    <article class="spread reveal">
+    <!-- FLAGSHIP. Videos live in videos/, posters and thumbnails in images/web/projects/ -->
+    <article class="spread reveal" data-gallery>
       <div class="code" aria-hidden="true">  &lt;<span class="t">link</span> <span class="a">name</span>=<span class="s">"quadruped_12dof"</span>&gt;</div>
       <div class="spread-grid">
-        <figure class="spread-media ph par"><img src="images/web/quadruped-1.webp" loading="lazy" data-lb alt="12-DOF quadruped robot standing"></figure>
+        <figure class="spread-media wide ph vid-frame">
+          <video class="autovid" muted loop playsinline preload="none" poster="images/web/projects/quadruped-standup-poster.webp" aria-label="The 12-DOF quadruped standing up from rest on the lab floor"><source src="videos/quadruped-standup.mp4" type="video/mp4"></video>
+          <span class="vid-tag"><i></i>Stand-up test · 0:20</span>
+          <a class="vid-open" href="videos/quadruped-standup.mp4" data-lb data-type="video" data-poster="images/web/projects/quadruped-standup-poster.webp" data-cap="Stand-up test on the lab floor"><b class="play" aria-hidden="true"></b><span>Watch with controls ⤢</span></a>
+        </figure>
         <div class="spread-text">
           <div class="meta"><span class="pno">01</span>2026 · Legged Robotics · Flagship</div>
           <h3 class="spread-title"><span class="ko inline">12-DOF Quadruped Robot Platform</span></h3>
@@ -792,6 +907,23 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
           </div>
           <div class="chips"><span class="chip">QDD Actuators</span><span class="chip">CAN-FD</span><span class="chip">FOC</span><span class="chip">FEA</span><span class="chip">ROS2</span><span class="chip">Gazebo</span></div>
         </div>
+      </div>
+      <div class="strip">
+        <div class="strip-head"><b>// test footage &amp; build log</b><span>4 clips · 8 photos</span></div>
+        <ul class="strip-row">
+          <li><a class="tile vid" href="videos/quadruped-bench-standup.mp4" data-lb data-type="video" data-poster="images/web/projects/quadruped-bench-standup-poster.webp" data-cap="Bench stand-up"><img src="images/web/projects/quadruped-bench-standup-t.webp" loading="lazy" alt="The quadruped standing up on a lab bench"><span class="dur">0:23</span><span class="tile-cap">Bench stand-up</span></a></li>
+          <li><a class="tile vid" href="videos/quadruped-leg-test.mp4" data-lb data-type="video" data-poster="images/web/projects/quadruped-leg-test-poster.webp" data-cap="Leg test on the stand"><img src="images/web/projects/quadruped-leg-test-t.webp" loading="lazy" alt="The quadruped mounted on a stand while its legs are tested"><span class="dur">0:29</span><span class="tile-cap">Leg test on the stand</span></a></li>
+          <li><a class="tile vid" href="videos/quadruped-floor-trial-1.mp4" data-lb data-type="video" data-poster="images/web/projects/quadruped-floor-trial-1-poster.webp" data-cap="Floor trial"><img src="images/web/projects/quadruped-floor-trial-1-t.webp" loading="lazy" alt="Floor trial of the quadruped in the lab"><span class="dur">1:19</span><span class="tile-cap">Floor trial</span></a></li>
+          <li><a class="tile vid" href="videos/quadruped-floor-trial-2.mp4" data-lb data-type="video" data-poster="images/web/projects/quadruped-floor-trial-2-poster.webp" data-cap="Floor trial 2"><img src="images/web/projects/quadruped-floor-trial-2-t.webp" loading="lazy" alt="Second floor trial of the quadruped in the lab"><span class="dur">0:53</span><span class="tile-cap">Floor trial 2</span></a></li>
+          <li><a class="tile" href="images/web/quadruped-1.webp" data-lb data-cap="Standing in the lab"><img src="images/web/projects/quadruped-1-t.webp" loading="lazy" alt="12-DOF quadruped robot standing"><span class="tile-cap">Standing in the lab</span></a></li>
+          <li><a class="tile" href="images/web/projects/quad-bench.webp" data-lb data-cap="On the bench"><img src="images/web/projects/quad-bench-t.webp" loading="lazy" alt="The assembled quadruped standing on a workbench"><span class="tile-cap">On the bench</span></a></li>
+          <li><a class="tile" href="images/web/projects/quad-cad-1.webp" data-lb data-cap="CAD model"><img src="images/web/projects/quad-cad-1-t.webp" loading="lazy" alt="CAD render of the quadruped"><span class="tile-cap">CAD model</span></a></li>
+          <li><a class="tile" href="images/web/projects/quad-cad-2.webp" data-lb data-cap="CAD assembly"><img src="images/web/projects/quad-cad-2-t.webp" loading="lazy" alt="CAD assembly of the quadruped on a grid"><span class="tile-cap">CAD assembly</span></a></li>
+          <li><a class="tile" href="images/web/projects/quad-chassis.webp" data-lb data-cap="Chassis assembly"><img src="images/web/projects/quad-chassis-t.webp" loading="lazy" alt="The quadruped chassis during assembly"><span class="tile-cap">Chassis assembly</span></a></li>
+          <li><a class="tile" href="images/web/projects/quad-bringup.webp" data-lb data-cap="Wiring and bring-up"><img src="images/web/projects/quad-bringup-t.webp" loading="lazy" alt="The quadruped on a stool during wiring and bring-up"><span class="tile-cap">Wiring and bring-up</span></a></li>
+          <li><a class="tile" href="images/web/projects/quad-leg-rig.webp" data-lb data-cap="Single-leg test rig"><img src="images/web/projects/quad-leg-rig-t.webp" loading="lazy" alt="One quadruped leg mounted in a test rig"><span class="tile-cap">Single-leg test rig</span></a></li>
+          <li><a class="tile" href="images/web/projects/quad-presentation.webp" data-lb data-cap="M.Tech project presentation"><img src="images/web/projects/quad-presentation-t.webp" loading="lazy" alt="Shravan presenting the quadruped as his M.Tech major project at NITK"><span class="tile-cap">M.Tech project presentation</span></a></li>
+        </ul>
       </div>
       <div class="code" aria-hidden="true">  &lt;/<span class="t">link</span>&gt;</div>
     </article>
@@ -875,10 +1007,10 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
       <div class="code" aria-hidden="true">  &lt;/<span class="t">link</span>&gt;</div>
     </article>
 
-    <article class="spread reveal">
+    <article class="spread reveal" data-gallery>
       <div class="code" aria-hidden="true">  &lt;<span class="t">link</span> <span class="a">name</span>=<span class="s">"nn_inverse_kinematics"</span>&gt;</div>
       <div class="spread-grid">
-        <figure class="spread-media ph contain"><img src="images/web/ann-ik-1.webp" loading="lazy" data-lb alt="Quadruped leg hardware, workspace plots, and neural network validation results"></figure>
+        <figure class="spread-media ph par"><img src="images/web/projects/nnik-quadruped.webp" loading="lazy" data-lb data-cap="Servo-driven test quadruped" alt="Yellow 3D-printed servo quadruped connected to a microcontroller board"></figure>
         <div class="spread-text">
           <div class="meta"><span class="pno">03</span>2026 · Machine Learning</div>
           <h3 class="spread-title"><span class="ko inline">Neural-Network Inverse Kinematics for a Quadruped</span></h3>
@@ -889,6 +1021,19 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
           </ul>
           <div class="chips"><span class="chip">Neural Networks</span><span class="chip">MLP</span><span class="chip">Raspberry Pi 4</span></div>
         </div>
+      </div>
+      <div class="strip">
+        <div class="strip-head"><b>// hardware &amp; training results</b><span>8 photos</span></div>
+        <ul class="strip-row" style="--cols:4">
+          <li><a class="tile" href="images/web/projects/nnik-leg-rig.webp" data-lb data-cap="Leg rig: Arduino Uno + Raspberry Pi 4"><img src="images/web/projects/nnik-leg-rig-t.webp" loading="lazy" alt="Single-leg test setup with an Arduino Uno and a Raspberry Pi 4"><span class="tile-cap">Leg rig: Arduino Uno + Raspberry Pi 4</span></a></li>
+          <li><a class="tile" href="images/web/projects/nnik-parts.webp" data-lb data-cap="3D-printed parts"><img src="images/web/projects/nnik-parts-t.webp" loading="lazy" alt="3D-printed yellow parts for the test quadruped"><span class="tile-cap">3D-printed parts</span></a></li>
+          <li><a class="tile" href="images/web/projects/nnik-assembled.webp" data-lb data-cap="Assembled test quadruped"><img src="images/web/projects/nnik-assembled-t.webp" loading="lazy" alt="The assembled yellow test quadruped with servos"><span class="tile-cap">Assembled test quadruped</span></a></li>
+          <li><a class="tile fit" href="images/web/projects/nnik-network.webp" data-lb data-cap="Network architecture"><img src="images/web/projects/nnik-network-t.webp" loading="lazy" alt="MATLAB view of the neural network layers"><span class="tile-cap">Network architecture</span></a></li>
+          <li><a class="tile fit" href="images/web/projects/nnik-stance.webp" data-lb data-cap="Neutral stance plot"><img src="images/web/projects/nnik-stance-t.webp" loading="lazy" alt="MATLAB plot of the quadruped legs in a neutral stance"><span class="tile-cap">Neutral stance plot</span></a></li>
+          <li><a class="tile fit" href="images/web/projects/nnik-predictions.webp" data-lb data-cap="Predicted vs actual angles"><img src="images/web/projects/nnik-predictions-t.webp" loading="lazy" alt="Scatter plots of predicted versus actual joint angles"><span class="tile-cap">Predicted vs actual angles</span></a></li>
+          <li><a class="tile fit" href="images/web/projects/nnik-error-hist.webp" data-lb data-cap="Training error histogram"><img src="images/web/projects/nnik-error-hist-t.webp" loading="lazy" alt="Neural network training error histogram"><span class="tile-cap">Training error histogram</span></a></li>
+          <li><a class="tile fit" href="images/web/projects/nnik-regression.webp" data-lb data-cap="Regression fit"><img src="images/web/projects/nnik-regression-t.webp" loading="lazy" alt="Neural network regression plots for training, validation and test"><span class="tile-cap">Regression fit</span></a></li>
+        </ul>
       </div>
       <div class="code" aria-hidden="true">  &lt;/<span class="t">link</span>&gt;</div>
     </article>
@@ -913,16 +1058,27 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
 
     <div class="code" aria-hidden="true">  &lt;!-- <span class="c">more builds</span> --&gt;</div>
     <div class="builds">
-      <article class="build reveal">
-        <figure class="ph"><img src="images/web/dental-rig-1.webp" loading="lazy" data-lb alt="Dental aligner fatigue test rig"></figure>
-        <div class="meta"><span class="pno">05</span>2026 · Test Equipment</div>
-        <h3>Dental Aligner Fatigue Test Rig</h3>
-        <ul class="cmt-list">
-          <li>An automated rotary rig simulating cyclic mastication on 4 aligners at once.</li>
-          <li>Dual-core ESP32 FreeRTOS firmware that keeps motor kinematics (3,200 PPR) separate from logging.</li>
-          <li>Runs unattended for 23+ days (&gt;670k cycles) with SD logging, an LCD/keypad UI and Hall-sensor homing.</li>
-        </ul>
-        <div class="chips"><span class="chip">ESP32</span><span class="chip">FreeRTOS</span><span class="chip">SPI SD</span></div>
+      <article class="build feature reveal" data-gallery>
+        <figure class="ph vid-frame">
+          <video class="autovid" muted loop playsinline preload="none" poster="images/web/projects/dental-rig-demo-poster.webp" aria-label="The dental aligner fatigue test rig running"><source src="videos/dental-rig-demo.mp4" type="video/mp4"></video>
+          <span class="vid-tag"><i></i>Rig running · 0:32</span>
+          <a class="vid-open" href="videos/dental-rig-demo.mp4" data-lb data-type="video" data-poster="images/web/projects/dental-rig-demo-poster.webp" data-cap="Dental aligner fatigue test rig running"><b class="play" aria-hidden="true"></b><span>Watch with controls ⤢</span></a>
+        </figure>
+        <div class="build-body">
+          <div class="meta"><span class="pno">05</span>2026 · Test Equipment</div>
+          <h3>Dental Aligner Fatigue Test Rig</h3>
+          <ul class="cmt-list">
+            <li>An automated rotary rig simulating cyclic mastication on 4 aligners at once.</li>
+            <li>Dual-core ESP32 FreeRTOS firmware that keeps motor kinematics (3,200 PPR) separate from logging.</li>
+            <li>Runs unattended for 23+ days (&gt;670k cycles) with SD logging, an LCD/keypad UI and Hall-sensor homing.</li>
+          </ul>
+          <div class="chips"><span class="chip">ESP32</span><span class="chip">FreeRTOS</span><span class="chip">SPI SD</span></div>
+          <ul class="strip-row compact">
+            <li><a class="tile" href="images/web/dental-rig-1.webp" data-lb data-cap="Assembled rig"><img src="images/web/projects/dental-rig-1-t.webp" loading="lazy" alt="Dental aligner fatigue test rig"><span class="tile-cap">Assembled rig</span></a></li>
+            <li><a class="tile" href="images/web/projects/dental-wiring.webp" data-lb data-cap="Electronics bring-up"><img src="images/web/projects/dental-wiring-t.webp" loading="lazy" alt="The rig electronics being wired up on a workbench"><span class="tile-cap">Electronics bring-up</span></a></li>
+            <li><a class="tile" href="images/web/projects/dental-cad.webp" data-lb data-cap="CAD model"><img src="images/web/projects/dental-cad-t.webp" loading="lazy" alt="CAD render of the dental aligner test rig"><span class="tile-cap">CAD model</span></a></li>
+          </ul>
+        </div>
       </article>
       <article class="build reveal">
         <figure class="ph contain"><img src="images/web/tripod-1.webp" loading="lazy" data-lb alt="Motorized camera tripod"></figure>
@@ -952,6 +1108,21 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
         </ul>
         <div class="chips"><span class="chip">Simulink</span><span class="chip">20-SIM</span></div>
       </article>
+      <article class="build reveal" data-gallery>
+        <figure class="ph"><img src="images/web/cps-industrial-1.webp" loading="lazy" data-lb data-cap="Bench setup: sensor node, conveyor and actuator node with LCD" alt="Cyber-physical industrial automation setup"></figure>
+        <div class="meta"><span class="pno">09</span>2024 · IoT</div>
+        <h3>CPS-Based Industrial Automation</h3>
+        <ul class="cmt-list">
+          <li>Sensors, actuators, an ESP8266 and Google Sheets for real-time monitoring and condition-based actuation.</li>
+          <li>One ESP8266 streams DHT, PIR, ultrasonic and IR readings to Google Sheets; a Python program processes them and a second ESP8266 drives the LCD, servo, fan and buzzer.</li>
+        </ul>
+        <div class="chips"><span class="chip">ESP8266</span><span class="chip">IoT</span><span class="chip">Google Sheets</span><span class="chip">Python</span></div>
+        <ul class="strip-row compact">
+          <li><a class="tile fit light" href="images/web/projects/cps-diagram.webp" data-lb data-cap="System block diagram"><img src="images/web/projects/cps-diagram-t.webp" loading="lazy" alt="Block diagram: sensors to an ESP8266, Google Sheets and a Python program, then a second ESP8266 driving the LCD, servo, fan and buzzer"><span class="tile-cap">System block diagram</span></a></li>
+          <li><a class="tile fit light" href="images/web/projects/cps-sheet-log.webp" data-lb data-cap="Sensor log (Google Sheets)"><img src="images/web/projects/cps-sheet-log-t.webp" loading="lazy" alt="Google Sheets log of sensor readings"><span class="tile-cap">Sensor log (Google Sheets)</span></a></li>
+          <li><a class="tile fit light" href="images/web/projects/cps-actuator-log.webp" data-lb data-cap="Actuator log"><img src="images/web/projects/cps-actuator-log-t.webp" loading="lazy" alt="Table of actuator states: servo angle, conveyor, fan, LCD and buzzer"><span class="tile-cap">Actuator log</span></a></li>
+        </ul>
+      </article>
     </div>
 
     <!-- Smaller / older builds, shown as a compact list -->
@@ -967,12 +1138,12 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
         </div>
       </article>
       <article class="mini">
-        <div class="mini-media photo"><img src="images/web/cps-industrial-1.webp" loading="lazy" data-lb alt="Cyber-physical industrial automation setup"></div>
+        <div class="mini-media"><svg viewBox="0 0 64 64" fill="none" stroke="#111214" stroke-width="2"><path d="M12 8v48M52 8v48M12 20h10M30 20h22M12 36h16M36 36h16M12 50h40"/><path d="M22 15v10M30 15v10M28 31v10M36 31v10" stroke="#ff5a1f"/></svg></div>
         <div>
-          <div class="meta">2024 · IoT</div>
-          <h4>CPS-Based Industrial Automation</h4>
-          <p>Sensors, actuators, an ESP8266 and Google Sheets for real-time monitoring and condition-based actuation.</p>
-          <div class="chips"><span class="chip">ESP8266</span><span class="chip">IoT</span></div>
+          <div class="meta">2025 · Automation</div>
+          <h4>PLC-Based Industrial Automation</h4>
+          <p>Ladder-logic programs in Factory I/O for pick-and-place, assembly, conveyor handling, warehousing, tank filling and sorting, plus a Delta PLC sequencing pneumatic cylinders on real hardware.</p>
+          <div class="chips"><span class="chip">Factory I/O</span><span class="chip">WinSPS-S7</span><span class="chip">Delta PLC</span></div>
         </div>
       </article>
       <article class="mini">
@@ -1011,7 +1182,7 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
     </header>
 
     <article class="edu-feature reveal">
-      <div class="edu-mosaic">
+      <div class="edu-mosaic" data-gallery>
         <div class="ph main"><img src="images/web/nitk-graduation.webp" loading="lazy" data-lb alt="Receiving the M.Tech degree at NITK's 24th Annual Convocation, 14 November 2026"></div>
         <div class="ph sq"><img src="images/web/nitk-dept.webp" loading="lazy" data-lb style="object-position:61% 58%" alt="Outside the Department of Mechanical Engineering, NITK Surathkal"></div>
         <div class="ph wide"><img src="images/web/nitk-group.webp" loading="lazy" data-lb alt="With classmates at NITK Surathkal"></div>
@@ -1069,15 +1240,15 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
         <li><span class="yk">shravan</span><span class="yp">:</span></li>
         <li class="i1"><span class="yk">ros__parameters</span><span class="yp">:</span></li>
         <li class="i2"><span class="yc"># Robotics &amp; ROS</span></li>
-        <li class="i2"><span class="yk">robotics_and_ros</span><span class="yp">: [</span><span class="ys">ROS2</span><span class="yp">, </span><span class="ys">RViz2</span><span class="yp">, </span><span class="ys">Gazebo</span><span class="yp">, </span><span class="ys">ros2_control</span><span class="yp">, </span><span class="ys">MoveIt2</span><span class="yp">, </span><span class="ys">URDF / Xacro</span><span class="yp">, </span><span class="ys">RoboDK</span><span class="yp">]</span></li>
+        <li class="i2"><span class="yk">robotics_and_ros</span><span class="yp">: [</span><span class="ys">ROS2</span><span class="yp">, </span><span class="ys">RViz2</span><span class="yp">, </span><span class="ys">Gazebo</span><span class="yp">, </span><span class="ys">ros2_control</span><span class="yp">, </span><span class="ys">MoveIt2</span><span class="yp">, </span><span class="ys">URDF / Xacro</span><span class="yp">, </span><span class="ys">RoboDK</span><span class="yp">, </span><span class="ys">Isaac Sim</span><span class="yp">, </span><span class="ys">Isaac Lab</span><span class="yp">, </span><span class="ys">Isaac Gym</span><span class="yp">]</span></li>
         <li class="i2"><span class="yc"># Navigation &amp; Perception</span></li>
-        <li class="i2"><span class="yk">navigation_and_perception</span><span class="yp">: [</span><span class="ys">VIO</span><span class="yp">, </span><span class="ys">GPS / GNSS</span><span class="yp">, </span><span class="ys">LiDAR</span><span class="yp">, </span><span class="ys">Depth cameras</span><span class="yp">, </span><span class="ys">Nav2</span><span class="yp">, </span><span class="ys">SLAM Toolbox</span><span class="yp">]</span></li>
+        <li class="i2"><span class="yk">navigation_and_perception</span><span class="yp">: [</span><span class="ys">VIO</span><span class="yp">, </span><span class="ys">GPS / GNSS</span><span class="yp">, </span><span class="ys">LiDAR</span><span class="yp">, </span><span class="ys">Depth cameras</span><span class="yp">, </span><span class="ys">cuVSLAM</span><span class="yp">, </span><span class="ys">Factor graphs</span><span class="yp">, </span><span class="ys">MPPI</span><span class="yp">, </span><span class="ys">Nav2</span><span class="yp">, </span><span class="ys">SLAM Toolbox</span><span class="yp">]</span></li>
         <li class="i2"><span class="yc"># Embedded &amp; Control</span></li>
-        <li class="i2"><span class="yk">embedded_and_control</span><span class="yp">: [</span><span class="ys">STM32</span><span class="yp">, </span><span class="ys">ESP32 / FreeRTOS</span><span class="yp">, </span><span class="ys">CAN-FD</span><span class="yp">, </span><span class="ys">FOC</span><span class="yp">, </span><span class="ys">PID / Impedance</span><span class="yp">, </span><span class="ys">Keil uVision</span><span class="yp">, </span><span class="ys">LogixPro</span><span class="yp">, </span><span class="ys">Factory IO</span><span class="yp">]</span></li>
+        <li class="i2"><span class="yk">embedded_and_control</span><span class="yp">: [</span><span class="ys">STM32</span><span class="yp">, </span><span class="ys">ESP32 / FreeRTOS</span><span class="yp">, </span><span class="ys">Raspberry Pi</span><span class="yp">, </span><span class="ys">CAN-FD</span><span class="yp">, </span><span class="ys">FOC</span><span class="yp">, </span><span class="ys">PID / Impedance</span><span class="yp">, </span><span class="ys">Keil uVision</span><span class="yp">, </span><span class="ys">LogixPro</span><span class="yp">, </span><span class="ys">Factory IO</span><span class="yp">]</span></li>
         <li class="i2"><span class="yc"># Programming &amp; AI</span></li>
-        <li class="i2"><span class="yk">programming_and_ai</span><span class="yp">: [</span><span class="ys">Python</span><span class="yp">, </span><span class="ys">C</span><span class="yp">, </span><span class="ys">Embedded C</span><span class="yp">, </span><span class="ys">CUDA</span><span class="yp">, </span><span class="ys">MATLAB</span><span class="yp">, </span><span class="ys">PySide6 / Qt</span><span class="yp">, </span><span class="ys">Verilog</span><span class="yp">, </span><span class="ys">Java</span><span class="yp">, </span><span class="ys">Neural Networks</span><span class="yp">, </span><span class="ys">Prompt Engineering</span><span class="yp">]</span></li>
+        <li class="i2"><span class="yk">programming_and_ai</span><span class="yp">: [</span><span class="ys">Python</span><span class="yp">, </span><span class="ys">C</span><span class="yp">, </span><span class="ys">C++</span><span class="yp">, </span><span class="ys">Embedded C</span><span class="yp">, </span><span class="ys">CUDA</span><span class="yp">, </span><span class="ys">MATLAB</span><span class="yp">, </span><span class="ys">PySide6 / Qt</span><span class="yp">, </span><span class="ys">Verilog</span><span class="yp">, </span><span class="ys">Java</span><span class="yp">, </span><span class="ys">Neural Networks</span><span class="yp">, </span><span class="ys">Prompt Engineering</span><span class="yp">]</span></li>
         <li class="i2"><span class="yc"># Simulation &amp; Modeling</span></li>
-        <li class="i2"><span class="yk">simulation_and_modeling</span><span class="yp">: [</span><span class="ys">MATLAB Simulink</span><span class="yp">, </span><span class="ys">AMESIM</span><span class="yp">, </span><span class="ys">20-SIM</span><span class="yp">, </span><span class="ys">Festo FluidSIM</span><span class="yp">, </span><span class="ys">FEA</span><span class="yp">]</span></li>
+        <li class="i2"><span class="yk">simulation_and_modeling</span><span class="yp">: [</span><span class="ys">MATLAB Simulink</span><span class="yp">, </span><span class="ys">Fusion 360</span><span class="yp">, </span><span class="ys">AMESIM</span><span class="yp">, </span><span class="ys">20-SIM</span><span class="yp">, </span><span class="ys">Festo FluidSIM</span><span class="yp">, </span><span class="ys">FEA</span><span class="yp">]</span></li>
         <li class="i2"><span class="yc"># Circuits &amp; Tools</span></li>
         <li class="i2"><span class="yk">circuits_and_tools</span><span class="yp">: [</span><span class="ys">KiCAD</span><span class="yp">, </span><span class="ys">pSpice</span><span class="yp">, </span><span class="ys">LTspice</span><span class="yp">, </span><span class="ys">Electric (VLSI)</span><span class="yp">, </span><span class="ys">Enovia PLM</span><span class="yp">, </span><span class="ys">Palantir Foundry</span><span class="yp">]</span></li>
         <li class="i2"><span class="yc"># Soft skills</span></li>
@@ -1099,7 +1270,7 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
       <span class="chapter-no"><i class="eq"></i>06</span>
     </header>
 
-    <div class="bb-collage">
+    <div class="bb-collage" data-gallery>
       <figure class="bb bb-bike reveal">
         <div class="ph"><img src="images/web/bike.webp" loading="lazy" data-lb style="object-position:50% 35%" alt="Shravan on his motorcycle"></div>
         <figcaption><span class="b-tag">Off-duty</span><h3><span class="ko inline">Bike rides</span></h3></figcaption>
@@ -1154,6 +1325,7 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
       <a class="channel" href="https://www.linkedin.com/in/shravan-h-salian/" target="_blank" rel="noopener"><span class="k">LinkedIn</span><span class="v">/in/shravan-h-salian</span><span class="arrow">↗</span></a>
       <a class="channel" href="https://github.com/shra1salian" target="_blank" rel="noopener"><span class="k">GitHub</span><span class="v">github.com/shra1salian</span><span class="arrow">↗</span></a>
       <a class="channel" href="tel:+917090955479"><span class="k">Phone</span><span class="v">+91 70909 55479</span><span class="arrow">↗</span></a>
+      <a class="channel" href="ShravanSalianResume.pdf" download="Shravan-H-Salian-Resume.pdf"><span class="k">Resume</span><span class="v">Download PDF</span><span class="arrow">↓</span></a>
     </div>
   </div>
 </section>
@@ -1169,10 +1341,12 @@ footer{ background:var(--ink); color:#6b7078; padding:0 0 26px; overflow:hidden;
 </footer>
 
 <!-- ===================== LIGHTBOX ===================== -->
-<div id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
-  <button aria-label="Close">✕</button>
-  <img alt="">
-  <div class="cap"></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Media viewer">
+  <button class="lb-close" aria-label="Close">✕</button>
+  <button class="lb-nav lb-prev" aria-label="Previous">‹</button>
+  <button class="lb-nav lb-next" aria-label="Next">›</button>
+  <div class="lb-stage"><img alt=""><video controls playsinline preload="metadata"></video></div>
+  <div class="lb-bar"><span class="lb-count"></span><span class="cap"></span></div>
 </div>
 
 <script src="js/main.js" defer></script>

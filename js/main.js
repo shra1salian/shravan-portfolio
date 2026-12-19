@@ -36,7 +36,7 @@ safe('nav', () => {
   });
 
   const map = {};
-  links.querySelectorAll('a').forEach(a => (map[a.getAttribute('href').slice(1)] = a));
+  links.querySelectorAll('a[href^="#"]').forEach(a => (map[a.getAttribute('href').slice(1)] = a));
   const obs = new IntersectionObserver(
     entries => entries.forEach(e => {
       if (!e.isIntersecting) return;
@@ -108,28 +108,121 @@ safe('parallax', () => {
   update();
 });
 
-/* ---------- Lightbox ---------- */
+/* ---------- Lightbox: images and videos; everything with data-lb inside one [data-gallery]
+   element opens as a set you can step through (arrows, ← → keys, swipe) ---------- */
+const lightbox = {};
 safe('lightbox', () => {
   const lb = document.getElementById('lightbox');
   const img = lb.querySelector('img');
+  const vid = lb.querySelector('video');
   const cap = lb.querySelector('.cap');
-  let last = null;
-  const open = src => {
-    last = document.activeElement;
-    img.src = src.currentSrc || src.src;
-    img.alt = src.alt;
-    cap.textContent = src.alt;
-    lb.classList.add('open');
-    lb.querySelector('button').focus();
+  const count = lb.querySelector('.lb-count');
+  let set = [], idx = 0, last = null;
+
+  const describe = el => {
+    const a = el.tagName === 'A';
+    const thumb = a ? el.querySelector('img') : el;
+    return {
+      type: el.dataset.type === 'video' ? 'video' : 'image',
+      src: a ? el.getAttribute('href') : (el.dataset.full || el.currentSrc || el.src),
+      poster: el.dataset.poster || '',
+      cap: el.dataset.cap || (thumb && thumb.alt) || '',
+      alt: (thumb && thumb.alt) || el.dataset.cap || '',
+    };
   };
-  const close = () => { lb.classList.remove('open'); if (last) last.focus(); };
-  document.querySelectorAll('img[data-lb]').forEach(el => {
-    el.tabIndex = 0;
-    el.addEventListener('click', () => open(el));
-    el.addEventListener('keydown', e => { if (e.key === 'Enter') open(el); });
+  const stopVideo = () => { vid.pause(); vid.removeAttribute('src'); vid.removeAttribute('poster'); vid.load(); };
+  const show = i => {
+    idx = (i + set.length) % set.length;
+    const it = set[idx];
+    lb.classList.toggle('is-video', it.type === 'video');
+    if (it.type === 'video') {
+      img.removeAttribute('src');
+      vid.poster = it.poster;
+      vid.src = it.src;
+      vid.muted = true; // start silent; the controls can unmute
+      vid.play().catch(() => {});
+    } else {
+      stopVideo();
+      img.src = it.src;
+      img.alt = it.alt;
+      const nx = set[(idx + 1) % set.length]; // warm the next image
+      if (nx && nx.type === 'image') new Image().src = nx.src;
+    }
+    cap.textContent = it.cap;
+    count.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(set.length).padStart(2, '0');
+  };
+  const open = el => {
+    const group = el.closest('[data-gallery]');
+    const els = group ? [...group.querySelectorAll('[data-lb]')] : [el];
+    set = els.map(describe);
+    last = document.activeElement;
+    lb.classList.toggle('single', set.length < 2);
+    lb.classList.add('open');
+    document.dispatchEvent(new Event('lightbox:open'));
+    show(Math.max(0, els.indexOf(el)));
+    lb.querySelector('.lb-close').focus();
+  };
+  const close = () => {
+    lb.classList.remove('open');
+    stopVideo();
+    if (last) last.focus();
+  };
+  lightbox.open = open;
+
+  document.querySelectorAll('[data-lb]').forEach(el => {
+    if (el.tagName === 'IMG') {
+      el.tabIndex = 0;
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); open(el); } });
+    }
+    el.addEventListener('click', e => { e.preventDefault(); open(el); });
   });
-  lb.addEventListener('click', close);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) close(); });
+  lb.querySelector('.lb-close').addEventListener('click', close);
+  lb.querySelector('.lb-prev').addEventListener('click', () => show(idx - 1));
+  lb.querySelector('.lb-next').addEventListener('click', () => show(idx + 1));
+  // Click the backdrop or the image to close; clicks on the video and buttons don't.
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === img || e.target.classList.contains('lb-stage')) close(); });
+  addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight' && set.length > 1) show(idx + 1);
+    else if (e.key === 'ArrowLeft' && set.length > 1) show(idx - 1);
+  });
+  // Swipe left/right on touch screens.
+  let x0 = null, y0 = 0;
+  lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (x0 === null || set.length < 2) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(idx + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+});
+
+/* ---------- Inline project videos: play muted while on screen, pause when off screen.
+   Reduced motion or data saver: show the poster with a play button instead. ---------- */
+safe('autovid', () => {
+  const vids = [...document.querySelectorAll('video.autovid')];
+  if (!vids.length) return;
+  const saveData = navigator.connection && navigator.connection.saveData;
+  const allowed = !reduceMotion && !saveData && 'IntersectionObserver' in window;
+  const frameOf = v => v.closest('.vid-frame');
+  if (!allowed) { vids.forEach(v => frameOf(v).classList.add('static')); return; }
+  let paused = false; // while the lightbox is open
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    const v = e.target;
+    v._vis = e.isIntersecting;
+    if (e.isIntersecting && !paused) {
+      v.play().then(() => frameOf(v).classList.remove('static'))
+        .catch(err => { if (err && err.name === 'NotAllowedError') frameOf(v).classList.add('static'); }); // blocked, e.g. iOS Low Power Mode
+    } else v.pause();
+  }), { threshold: 0.35 });
+  vids.forEach(v => io.observe(v));
+  document.addEventListener('lightbox:open', () => { paused = true; vids.forEach(v => v.pause()); });
+  new MutationObserver(() => {
+    if (document.getElementById('lightbox').classList.contains('open')) return;
+    paused = false;
+    vids.forEach(v => { if (v._vis) v.play().catch(() => {}); });
+  }).observe(document.getElementById('lightbox'), { attributes: true, attributeFilter: ['class'] });
 });
 
 /* ---------- Hero: light 2D ink arm (phones / no WebGL), FABRIK IK tracking the cursor ---------- */
