@@ -2,6 +2,15 @@
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const bootShown = !document.documentElement.classList.contains('skip-boot');
 const safe = (name, fn) => { try { fn(); } catch (e) { console.warn(name, e); } };
+// The 3D scenes live in an ES module that's only fetched when it's needed.
+const scenesURL = new URL('three-scenes.js', document.currentScript.src).href;
+let scenesPromise = null;
+const loadScenes = () => (scenesPromise = scenesPromise || import(scenesURL));
+const hasWebGL = (() => {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }
+  catch (e) { return false; }
+})();
+const arm2d = { stop() {} }; // set by the 2D arm below; the 3D arm calls it once it's ready
 
 /* ---------- Footer year ---------- */
 safe('year', () => { document.getElementById('yr').textContent = new Date().getFullYear(); });
@@ -24,6 +33,13 @@ safe('nav', () => {
   toggle.addEventListener('click', () => {
     const open = links.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
+  });
+  // Tapping anywhere outside the open menu closes it.
+  document.addEventListener('click', e => {
+    if (links.classList.contains('open') && !links.contains(e.target) && !toggle.contains(e.target)) {
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
   });
   links.querySelectorAll('a').forEach(a =>
     a.addEventListener('click', () => {
@@ -144,7 +160,8 @@ safe('arm', () => {
   const ctx = canvas.getContext('2d');
   const CYAN = '0,229,255', ORANGE = '255,107,26';
 
-  let W, H, dpr, base, lens, joints, target, goal, mouseActive = false, lastMove = 0, visible = true;
+  let W, H, dpr, base, lens, joints, target, goal, mouseActive = false, lastMove = 0, visible = true, stopped = false;
+  arm2d.stop = () => { stopped = true; };
 
   function layout() {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -293,6 +310,7 @@ safe('arm', () => {
   }
 
   function frame(time) {
+    if (stopped) return;
     if (visible) {
       if (!mouseActive || time - lastMove > 4000) {
         mouseActive = false;
@@ -324,4 +342,79 @@ safe('arm', () => {
   layout();
   if (reduceMotion) { fabrik(target); draw(0); }
   else requestAnimationFrame(frame);
+});
+
+/* ---------- 3D: hero arm (desktop) and quadruped twin, from js/three-scenes.js ---------- */
+safe('three', () => {
+  const stage = document.getElementById('twin-stage');
+  const msg = document.getElementById('twin-poster-msg');
+  const gait = new URLSearchParams(location.search).get('gait'); // debug: ?gait=walk
+  const no3d = text => {
+    if (msg) msg.textContent = text;
+    if (stage) stage.closest('.twin-frame').classList.add('no3d');
+  };
+  if (!hasWebGL) return no3d('3D VIEW NEEDS WEBGL · TURN ON HARDWARE ACCELERATION TO RUN THE SIM');
+
+  // Hero arm: desktop/tablet only; phones keep the light 2D arm.
+  const hero = document.getElementById('top');
+  if (hero && !reduceMotion && innerWidth >= 640) {
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
+    idle(() => loadScenes()
+      .then(m => m.initHeroArm({
+        hero,
+        readout: document.getElementById('ik-readout'),
+        onReady: () => setTimeout(() => arm2d.stop(), 900),
+      }))
+      .catch(e => console.warn('hero 3D', e)), { timeout: 1500 });
+  }
+
+  // Twin: load when the section is about to scroll into view.
+  if (stage) {
+    const obs = new IntersectionObserver(entries => {
+      if (!entries.some(e => e.isIntersecting)) return;
+      obs.disconnect();
+      loadScenes()
+        .then(m => m.initTwin({
+          stage,
+          canvas: document.getElementById('twin-canvas'),
+          readout: document.getElementById('twin-readout'),
+          controls: document.getElementById('twin-controls'),
+          initialGait: gait,
+        }))
+        .catch(e => {
+          console.warn('twin 3D', e);
+          no3d('THE 3D SIM COULD NOT START ON THIS DEVICE');
+        });
+    }, { rootMargin: '300px 0px' });
+    obs.observe(stage);
+  }
+});
+
+/* ---------- 3D tilt on cards (mouse/trackpad only) ---------- */
+safe('tilt', () => {
+  if (reduceMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const MAX = 5;
+  document.querySelectorAll('.project-card, .job > .panel, .bento > .b-photo').forEach(el => {
+    el.classList.add('tilt');
+    let raf = 0;
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        el.classList.add('tilting');
+        el.style.setProperty('--rx', (-y * MAX).toFixed(2) + 'deg');
+        el.style.setProperty('--ry', (x * MAX).toFixed(2) + 'deg');
+        el.style.setProperty('--gx', ((x + 0.5) * 100).toFixed(1) + '%');
+        el.style.setProperty('--gy', ((y + 0.5) * 100).toFixed(1) + '%');
+      });
+    });
+    el.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(raf);
+      el.classList.remove('tilting');
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    });
+  });
 });
