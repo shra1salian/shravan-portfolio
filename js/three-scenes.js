@@ -142,6 +142,7 @@ export function initHeroArm({ hero, anchor, readout, onReady }) {
   const ndc = new THREE.Vector2();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const reachPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const upright = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   let W = 0, H = 0, scale = 1, lastKey = '', reseed = true;
   const toPlane = (px, py, plane, out) => {
     ndc.set((px / W) * 2 - 1, -(py / H) * 2 + 1);
@@ -159,7 +160,11 @@ export function initHeroArm({ hero, anchor, readout, onReady }) {
     renderer.setSize(W, H, false); // this clears the canvas, so redraw below
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
-    if (!toPlane(a.x, Math.max(a.y, H * 0.6), ground, arm.position)) arm.position.set(0, 0, 0);
+    // A base high on the screen is above the horizon and can't land on the ground
+    // plane, so `float` anchors stand on an upright plane facing the camera instead.
+    const placed = a.float ? toPlane(a.x, a.y, upright, arm.position)
+                           : toPlane(a.x, Math.max(a.y, H * 0.6), ground, arm.position);
+    if (!placed) arm.position.set(0, 0, 0);
     const d = camera.position.distanceTo(arm.position);
     const visH = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     scale = ((a.h / H) * visH) / (L[0] + L[1] + L[2] + H0);

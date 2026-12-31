@@ -253,6 +253,10 @@ img[data-lb]{ cursor:zoom-in; }
 .h-blurb{ position:absolute; left:calc(66% - 72px); top:calc((100% - var(--mega) * .97) * .24); z-index:3; width:min(370px, 31%); }
 
 .h-foot{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:48px; align-items:end; margin-top:52px; }
+/* The typed role line reserves the height of its longest role, so the page never bounces as it retypes. */
+.role-line{ display:grid; }
+.role-line > *{ grid-area:1 / 1; }
+.rl-ghost{ visibility:hidden; }
 .caret{ display:inline-block; width:.55em; height:1.05em; background:var(--accent); vertical-align:-2px; margin-left:2px; animation:caret 1s steps(1) infinite; }
 @keyframes caret{ 50%{ opacity:0; } }
 .h-cta{ display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
@@ -513,6 +517,8 @@ a[data-lb]{ cursor:zoom-in; }
 .strip-row.compact{ --cols:3; gap:8px; margin-top:18px; }
 .tile{ position:relative; display:block; aspect-ratio:4/3; overflow:hidden; background:var(--box); }
 .tile img{ width:100%; height:100%; object-fit:cover; transition:transform .6s; }
+.tile{ -webkit-touch-callout:none; } /* a press-and-drag is a swipe, not a link preview */
+.tile img{ -webkit-user-drag:none; user-select:none; -webkit-user-select:none; }
 .tile.fit{ background:#1b1c1f; }
 .tile.fit img{ object-fit:contain; }
 .tile.fit.light{ background:#fff; box-shadow:inset 0 0 0 1px var(--line); }
@@ -554,10 +560,11 @@ a[data-lb]{ cursor:zoom-in; }
   opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s;
 }
 #lightbox.open{ opacity:1; visibility:visible; }
-#lightbox{ overscroll-behavior:contain; }
+#lightbox{ overscroll-behavior:contain; touch-action:pinch-zoom; }
+#lightbox video{ touch-action:auto; }
 html.lb-lock{ scrollbar-gutter:stable; }
 html.lb-lock, html.lb-lock body{ overflow:hidden; }
-.lb-stage{ display:flex; align-items:center; justify-content:center; max-width:100%; max-height:100%; cursor:zoom-out; touch-action:pan-y; }
+.lb-stage{ display:flex; align-items:center; justify-content:center; max-width:100%; max-height:100%; cursor:zoom-out; }
 .lb-stage img, .lb-stage video{ max-width:100%; max-height:calc(100vh - 120px); max-height:calc(100svh - 120px); display:block; }
 .lb-stage video{ background:#000; cursor:auto; }
 #lightbox.is-video img, #lightbox:not(.is-video) video{ display:none; }
@@ -631,7 +638,8 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
   .specs b{ font-size:44px; }
   .builds{ grid-template-columns:minmax(0,1fr); gap:56px; }
   .strip-row:not(.compact){
-    display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;
+    display:flex; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none;
+    -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y;
     margin:0 calc(var(--pad) * -1); padding:0 var(--pad) 4px; scroll-padding:0 var(--pad);
   }
   .strip-row:not(.compact)::-webkit-scrollbar{ display:none; }
@@ -720,8 +728,7 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
     </div>
 
     <div class="h-foot">
-      <pre class="code solid reveal"><span class="k">self</span>.role    = <span class="s">"<span id="typer">Graduate Engineer Trainee — Advanced Robotics</span><span class="caret"></span>"</span>
-<span class="k">self</span>.company = <span class="s">"Addverb Technologies"</span>  <span class="c"># status: ONLINE</span>
+      <pre class="code solid reveal"><span class="role-line"><span class="rl-live"><span class="k">self</span>.role    = <span class="s">"<span id="typer">Graduate Engineer Trainee — Advanced Robotics</span><span class="caret"></span>"</span></span></span><span class="k">self</span>.company = <span class="s">"Addverb Technologies"</span>  <span class="c"># status: ONLINE</span>
 <span class="k">self</span>.mission = <span class="s">"Quadruped navigation"</span>
 <span class="k">self</span>.outdoor_stack = [<span class="s">"VIO"</span>, <span class="s">"CUDA"</span>, <span class="s">"GPS / GNSS"</span>]  <span class="c"># OWNER</span>
 <span class="k">self</span>.indoor_stack  = [<span class="s">"LiDAR"</span>, <span class="s">"Depth camera"</span>]  <span class="c"># TEAM</span></pre>

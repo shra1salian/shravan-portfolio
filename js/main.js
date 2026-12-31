@@ -70,6 +70,18 @@ safe('typer', () => {
     'Quadruped navigation · VIO · GPS/GNSS',
     'Legged robots · Embedded control · ROS2',
   ];
+  // Invisible copies of the line with each role, stacked in the same grid cell
+  // (see .role-line), keep the line as tall as its longest role.
+  const live = el.closest('.rl-live');
+  if (live) roles.forEach(role => {
+    const g = live.cloneNode(true);
+    g.className = 'rl-ghost';
+    g.setAttribute('aria-hidden', 'true');
+    const t = g.querySelector('#typer');
+    t.removeAttribute('id');
+    t.textContent = role;
+    live.before(g);
+  });
   let r = 0, c = roles[0].length, deleting = true;
   const tick = () => {
     const word = roles[r];
@@ -190,18 +202,27 @@ safe('lightbox', () => {
     else if (e.key === 'ArrowLeft' && set.length > 1) show(idx - 1);
   });
   // Swipe left/right on touch screens.
-  let x0 = null, y0 = 0;
+  // The viewer has touch-action:pinch-zoom, so one-finger drags always reach us
+  // (Safari can't claim them as page scrolls). touchcancel is handled like touchend.
+  let x0 = null, y0 = 0, x1 = 0, y1 = 0;
   lb.addEventListener('touchstart', e => {
     // A drag that starts on the video is the user scrubbing its seek bar, not a swipe.
-    if (e.target.closest('video')) { x0 = null; return; }
-    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    if (e.touches.length > 1 || e.target.closest('video')) { x0 = null; return; }
+    x0 = x1 = e.touches[0].clientX; y0 = y1 = e.touches[0].clientY;
   }, { passive: true });
-  lb.addEventListener('touchend', e => {
-    if (x0 === null || set.length < 2) return;
-    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  lb.addEventListener('touchmove', e => {
+    if (x0 === null) return;
+    if (e.touches.length > 1) { x0 = null; return; } // pinch-zooming, not swiping
+    x1 = e.touches[0].clientX; y1 = e.touches[0].clientY;
+  }, { passive: true });
+  const endSwipe = () => {
+    if (x0 === null || set.length < 2) { x0 = null; return; }
+    const dx = x1 - x0, dy = y1 - y0;
     x0 = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(idx + (dx < 0 ? 1 : -1));
-  }, { passive: true });
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(idx + (dx < 0 ? 1 : -1));
+  };
+  lb.addEventListener('touchend', endSwipe, { passive: true });
+  lb.addEventListener('touchcancel', endSwipe, { passive: true });
 });
 
 /* ---------- Inline project videos: play muted while on screen, pause when off screen.
@@ -400,13 +421,19 @@ safe('arm', () => {
 safe('three', () => {
   if (!hasWebGL) return;
 
-  // Hero arm: desktop/tablet layouts only; phones keep the light 2D arm.
+  // Hero arm (the 2D arm stays only as the no-WebGL fallback).
   const hero = document.getElementById('top');
-  if (hero && !reduceMotion && innerWidth >= 760) {
+  if (hero && !reduceMotion) {
     const photo = hero.querySelector('.h-photo');
-    // Stand the arm in the free column to the right of the big photo.
+    const title = hero.querySelector('.h-title');
     const anchor = () => {
       const h = hero.getBoundingClientRect(), p = photo.getBoundingClientRect();
+      if (innerWidth < 760) {
+        // Phones: stand on the photo's top edge, in the space right of the name.
+        const t = title.getBoundingClientRect();
+        return { x: h.width * 0.76, y: p.top - h.top, h: (p.top - t.top) * 0.95, float: true };
+      }
+      // Wider screens: stand in the free column to the right of the big photo.
       return {
         x: p.right - h.left + (h.right - p.right) * 0.62,
         y: p.bottom - h.top,
