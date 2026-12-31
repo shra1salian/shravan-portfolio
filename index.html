@@ -35,7 +35,7 @@
      media-originals/, which is never uploaded.
   3. CODE TEXTURE: the faded code lines (<pre class="code">) are pure
      decoration (aria-hidden). One language per section: ROS2 Python,
-     CUDA/C++, URDF XML, C, YAML and bash. Lines wrapped in
+     C++, URDF XML, C, YAML and bash. Lines wrapped in
      <span class="mh"> are hidden on phones.
   4. KNOCKOUT BOXES: <span class="ko"> (black), "ko gray", "ko orange".
   5. 3D: js/three-scenes.js draws the hero arm (desktop) and the dotted
@@ -295,7 +295,7 @@ img[data-lb]{ cursor:zoom-in; }
 .fact .num{ font-family:var(--mono); color:var(--accent-ink); }
 
 /* =====================================================================
-   MODULE: EXPERIENCE (CUDA / C++)
+   MODULE: EXPERIENCE (C++)
    ===================================================================== */
 .ch-collage{ display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); margin:8px 0 84px; position:relative; }
 .ch-collage .ch-photo{ grid-column:2 / 6; grid-row:1 / 3; aspect-ratio:4/5; z-index:1; }
@@ -730,7 +730,7 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
     <div class="h-foot">
       <pre class="code solid reveal"><span class="role-line"><span class="rl-live"><span class="k">self</span>.role    = <span class="s">"<span id="typer">Graduate Engineer Trainee — Advanced Robotics</span><span class="caret"></span>"</span></span></span><span class="k">self</span>.company = <span class="s">"Addverb Technologies"</span>  <span class="c"># status: ONLINE</span>
 <span class="k">self</span>.mission = <span class="s">"Quadruped navigation"</span>
-<span class="k">self</span>.outdoor_stack = [<span class="s">"VIO"</span>, <span class="s">"CUDA"</span>, <span class="s">"GPS / GNSS"</span>]
+<span class="k">self</span>.outdoor_stack = [<span class="s">"VIO"</span>, <span class="s">"GPS / GNSS"</span>]
 <span class="k">self</span>.indoor_stack  = [<span class="s">"LiDAR"</span>, <span class="s">"Depth camera"</span>]</pre>
       <div class="h-cta reveal">
         <a href="#projects" class="arrow-link accent">&gt; View projects &lt;</a>
@@ -776,7 +776,7 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
         <div class="facts-head"><span>SPEC SHEET</span><b>REV 2026.12</b></div>
         <dl>
           <div class="fact"><dt>Role</dt><dd>GET — Advanced Robotics<small>Addverb Technologies</small></dd></div>
-          <div class="fact"><dt>Mission</dt><dd>Quadruped navigation<small>VIO · CUDA · GPS/GNSS · LiDAR</small></dd></div>
+          <div class="fact"><dt>Mission</dt><dd>Quadruped navigation<small>VIO · GPS/GNSS · LiDAR</small></dd></div>
           <div class="fact"><dt>Education</dt><dd>M.Tech, Mechatronics<small>NITK Surathkal · 2026 · <span class="num">8.10 CGPA</span></small></dd></div>
           <div class="fact"><dt>Origin</dt><dd>Karnataka, India</dd></div>
           <div class="fact"><dt>Languages</dt><dd>English · Kannada · Tulu · Hindi</dd></div>
@@ -790,7 +790,7 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
 <!-- ===================== MODULE: EXPERIENCE ===================== -->
 <section id="experience" class="band-b">
   <div class="wrap">
-    <pre class="code" aria-hidden="true"><span class="k">#include</span> <span class="s">&lt;cuda_runtime.h&gt;</span>
+    <pre class="code" aria-hidden="true"><span class="k">#include</span> <span class="s">&lt;rclcpp/rclcpp.hpp&gt;</span>
 <span class="k">#include</span> <span class="s">"experience.hpp"</span>
 <span class="mh">
 </span><span class="k">namespace</span> experience {</pre>
@@ -802,19 +802,19 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
 
     <div class="jobs">
       <article class="job current reveal">
-        <div class="code" aria-hidden="true"><span class="k">__host__ void</span> <span class="f">addverb_technologies</span>() {</div>
+        <div class="code" aria-hidden="true"><span class="k">void</span> <span class="f">addverb_technologies</span>() {</div>
         <div class="job-grid no-photo">
           <div>
             <div class="job-head"><h3>Addverb Technologies</h3><span class="when"><i class="dot"></i>OCT 2026 — PRESENT</span></div>
             <p class="job-role">Graduate Engineer Trainee — Advanced Robotics · Noida</p>
             <ul class="cmt-list">
               <li>Working on navigation for quadruped robots.</li>
-              <li>Outdoor navigation: cuVSLAM visual-inertial odometry (CUDA), an Intel RealSense depth camera and u-blox GNSS, fused through a factor-graph state estimator.</li>
+              <li>Outdoor navigation: cuVSLAM visual-inertial odometry, an Intel RealSense depth camera and u-blox GNSS, fused through a factor-graph state estimator.</li>
               <li>Implement MPPI-based local planning for obstacle-aware navigation.</li>
               <li>Indoor navigation with Livox LiDAR and depth cameras.</li>
               <li>Work on RL-based locomotion policies for legged robots in Isaac Gym.</li>
             </ul>
-            <div class="chips"><span class="chip">VIO · cuVSLAM</span><span class="chip">CUDA</span><span class="chip">GPS / GNSS · u-blox</span><span class="chip">RealSense</span><span class="chip">Factor graph</span><span class="chip">MPPI</span><span class="chip">Livox LiDAR</span><span class="chip">Isaac Gym</span><span class="chip">Quadruped robots</span></div>
+            <div class="chips"><span class="chip">VIO · cuVSLAM</span><span class="chip">GPS / GNSS · u-blox</span><span class="chip">RealSense</span><span class="chip">Factor graph</span><span class="chip">MPPI</span><span class="chip">Livox LiDAR</span><span class="chip">Isaac Gym</span><span class="chip">Quadruped robots</span></div>
           </div>
         </div>
         <div class="code" aria-hidden="true">}</div>
