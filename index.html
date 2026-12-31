@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shravan H Salian — Robotics Engineer</title>
-<meta name="description" content="Shravan H Salian — Graduate Engineer Trainee, Advanced Robotics at Addverb Technologies. Navigation for quadruped robots (VIO, GPS/GNSS, LiDAR), legged locomotion, embedded control and ROS2.">
+<meta name="description" content="Shravan H Salian — Graduate Engineer Trainee, Advanced Robotics at Addverb Technologies. Navigation for quadruped robots (VIO, GPS/GNSS, LiDAR), legged locomotion, embedded control and C++.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://shra1salian.github.io/shravan-portfolio/">
 <meta property="og:title" content="Shravan H Salian — Robotics Engineer">
-<meta property="og:description" content="Navigation for quadruped robots at Addverb. Legged robots, embedded control, ROS2 and robot kinematics.">
+<meta property="og:description" content="Navigation for quadruped robots at Addverb. Legged robots, embedded control, C++ and robot kinematics.">
 <meta property="og:image" content="https://shra1salian.github.io/shravan-portfolio/images/web/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fafaf8">
@@ -34,8 +34,8 @@
      file (same name) to update it. Original full-size media live in
      media-originals/, which is never uploaded.
   3. CODE TEXTURE: the faded code lines (<pre class="code">) are pure
-     decoration (aria-hidden). One language per section: ROS2 Python,
-     C++, URDF XML, C, YAML and bash. Lines wrapped in
+     decoration (aria-hidden). One language per section: C++
+     (hero, experience, skills), URDF XML, C and bash. Lines wrapped in
      <span class="mh"> are hidden on phones.
   4. KNOCKOUT BOXES: <span class="ko"> (black), "ko gray", "ko orange".
   5. 3D: js/three-scenes.js draws the hero arm (desktop) and the dotted
@@ -152,7 +152,7 @@ section{ position:relative; padding:120px 0; }
 .cmt-list b{ color:var(--ink); font-weight:700; }
 .hl{ color:var(--accent-ink); font-weight:700; }
 .cmt-box{ background:var(--ink); color:#bfe0c8; font-family:var(--mono); font-size:13.5px; line-height:1.75; padding:18px 22px; }
-.cmt-box p::before{ content:"# "; color:var(--accent); }
+.cmt-box p::before{ content:"// "; color:var(--accent); }
 
 .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; }
 .chip{ font-family:var(--mono); font-size:11.5px; padding:4px 10px; border:1px solid #c9c8c1; color:var(--ink-2); background:rgba(255,255,255,.55); }
@@ -222,7 +222,7 @@ img[data-lb]{ cursor:zoom-in; }
 }
 
 /* =====================================================================
-   MODULE: HERO (ROS2 Python)
+   MODULE: HERO (C++)
    ===================================================================== */
 .hero{ padding:104px 0 90px; min-height:100vh; min-height:100svh; overflow:hidden; }
 #arm-canvas, #arm-3d{ position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
@@ -414,7 +414,7 @@ img[data-lb]{ cursor:zoom-in; }
 .edu-card .edu-stats b{ font-size:46px; }
 
 /* =====================================================================
-   MODULE: SKILLS (YAML)
+   MODULE: SKILLS (C++ header)
    ===================================================================== */
 .yaml{ background:#141518; color:#e9e7e1; font-family:var(--mono); font-size:14.5px; line-height:1.95; box-shadow:0 40px 70px -40px rgba(17,18,20,.45); }
 .y-bar{ display:flex; align-items:center; gap:14px; padding:12px 20px; border-bottom:1px solid #2a2c31; font-size:12px; color:#8b9097; letter-spacing:.04em; }
@@ -429,6 +429,7 @@ img[data-lb]{ cursor:zoom-in; }
 .yp{ color:#6b7078; }
 .yc{ color:#7fa38a; }
 .ys{ color:#e9e7e1; }
+.yt{ color:#8fb4d9; }
 
 /* =====================================================================
    MODULE: BEYOND THE BENCH (bash)
@@ -709,12 +710,12 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
   <canvas id="arm-canvas" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="h-top">
-      <pre class="code h-code" aria-hidden="true"><span class="k">import</span> rclpy
-<span class="k">from</span> rclpy.node <span class="k">import</span> Node
+      <pre class="code h-code" aria-hidden="true"><span class="k">#include</span> <span class="s">"shravan/engineer.hpp"</span>
+<span class="k">#include</span> <span class="s">&lt;string&gt;</span>
 <span class="mh">
-</span><span class="k">class</span> <span class="f">Shravan</span>(Node):<span class="mh">
-    <span class="k">def</span> <span class="f">__init__</span>(self):
-        super().__init__(<span class="s">'shravan_h_salian'</span>)</span></pre>
+</span><span class="k">class</span> <span class="f">Shravan</span> : <span class="k">public</span> Engineer {<span class="mh">
+ <span class="k">public</span>:
+  <span class="f">Shravan</span>() : Engineer(<span class="s">"shravan_h_salian"</span>) {}</span></pre>
       <h1 class="h-title mega reveal">
         <span class="l1">I am <span class="l1b">Shravan</span></span>
         <span class="l2"><span class="ko gray">H Salian,</span></span>
@@ -724,14 +725,14 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
     <div class="h-collage">
       <figure class="h-photo ph par reveal"><img src="images/web/hero-wide.webp" width="1277" height="1022" data-lb alt="Shravan crouching behind his 12-DOF quadruped robot, giving a thumbs-up"></figure>
       <p class="h-tag mega reveal"><span class="ko l3">Robotics</span> <span class="ko l4">Engineer</span></p>
-      <div class="h-blurb cmt-box reveal"><p>Robotics engineer at Addverb, building navigation for quadruped robots. I work across the stack, from actuators and embedded firmware to ROS2, perception and state estimation. M.Tech Mechatronics, NITK Surathkal.</p></div>
+      <div class="h-blurb cmt-box reveal"><p>Robotics engineer at Addverb, building navigation for quadruped robots. I work across the stack, from actuators and embedded firmware to C++ software, perception and state estimation. M.Tech Mechatronics, NITK Surathkal.</p></div>
     </div>
 
     <div class="h-foot">
-      <pre class="code solid reveal"><span class="role-line"><span class="rl-live"><span class="k">self</span>.role    = <span class="s">"<span id="typer">Graduate Engineer Trainee — Advanced Robotics</span><span class="caret"></span>"</span></span></span><span class="k">self</span>.company = <span class="s">"Addverb Technologies"</span>  <span class="c"># status: ONLINE</span>
-<span class="k">self</span>.mission = <span class="s">"Quadruped navigation"</span>
-<span class="k">self</span>.outdoor_stack = [<span class="s">"VIO"</span>, <span class="s">"GPS / GNSS"</span>]
-<span class="k">self</span>.indoor_stack  = [<span class="s">"LiDAR"</span>, <span class="s">"Depth camera"</span>]</pre>
+      <pre class="code solid reveal"><span class="role-line"><span class="rl-live">role_    = <span class="s">"<span id="typer">Graduate Engineer Trainee — Advanced Robotics</span><span class="caret"></span>"</span>;</span></span>company_ = <span class="s">"Addverb Technologies"</span>;  <span class="c">// status: ONLINE</span>
+mission_ = <span class="s">"Quadruped navigation"</span>;
+outdoor_ = {<span class="s">"VIO"</span>, <span class="s">"GPS / GNSS"</span>};
+indoor_  = {<span class="s">"LiDAR"</span>, <span class="s">"Depth camera"</span>};</pre>
       <div class="h-cta reveal">
         <a href="#projects" class="arrow-link accent">&gt; View projects &lt;</a>
         <a href="#contact" class="arrow-link">&gt; Open a channel &lt;</a>
@@ -790,7 +791,7 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
 <!-- ===================== MODULE: EXPERIENCE ===================== -->
 <section id="experience" class="band-b">
   <div class="wrap">
-    <pre class="code" aria-hidden="true"><span class="k">#include</span> <span class="s">&lt;rclcpp/rclcpp.hpp&gt;</span>
+    <pre class="code" aria-hidden="true"><span class="k">#include</span> <span class="s">&lt;vector&gt;</span>
 <span class="k">#include</span> <span class="s">"experience.hpp"</span>
 <span class="mh">
 </span><span class="k">namespace</span> experience {</pre>
@@ -1238,30 +1239,31 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
 <!-- ===================== MODULE: SKILLS ===================== -->
 <section id="skills" class="band-a">
   <div class="wrap">
-    <pre class="code" aria-hidden="true"><span class="c"># $ ros2 param dump /shravan</span></pre>
+    <pre class="code" aria-hidden="true"><span class="c">// $ g++ -std=c++17 -c skills.cpp</span></pre>
     <header class="chapter reveal">
       <h2 class="mega">Tech <span class="ko">stack</span></h2>
       <span class="chapter-no"><i class="eq"></i>05</span>
     </header>
     <div class="yaml reveal">
-      <div class="y-bar" aria-hidden="true"><i></i><i></i><i></i><span>config/skills.yaml</span><span>YAML</span></div>
+      <div class="y-bar" aria-hidden="true"><i></i><i></i><i></i><span>include/shravan/skills.hpp</span><span>C++</span></div>
       <ol class="y-body">
-        <li><span class="yk">shravan</span><span class="yp">:</span></li>
-        <li class="i1"><span class="yk">ros__parameters</span><span class="yp">:</span></li>
-        <li class="i2"><span class="yc"># Robotics &amp; ROS</span></li>
-        <li class="i2"><span class="yk">robotics_and_ros</span><span class="yp">: [</span><span class="ys">ROS2</span><span class="yp">, </span><span class="ys">RViz2</span><span class="yp">, </span><span class="ys">Gazebo</span><span class="yp">, </span><span class="ys">ros2_control</span><span class="yp">, </span><span class="ys">MoveIt2</span><span class="yp">, </span><span class="ys">URDF / Xacro</span><span class="yp">, </span><span class="ys">RoboDK</span><span class="yp">, </span><span class="ys">MuJoCo</span><span class="yp">]</span></li>
-        <li class="i2"><span class="yc"># Navigation &amp; Perception</span></li>
-        <li class="i2"><span class="yk">navigation_and_perception</span><span class="yp">: [</span><span class="ys">VIO</span><span class="yp">, </span><span class="ys">GPS / GNSS</span><span class="yp">, </span><span class="ys">LiDAR</span><span class="yp">, </span><span class="ys">Depth cameras</span><span class="yp">, </span><span class="ys">cuVSLAM</span><span class="yp">, </span><span class="ys">Factor graphs</span><span class="yp">, </span><span class="ys">MPPI</span><span class="yp">, </span><span class="ys">Nav2</span><span class="yp">, </span><span class="ys">SLAM Toolbox</span><span class="yp">]</span></li>
-        <li class="i2"><span class="yc"># Embedded &amp; Control</span></li>
-        <li class="i2"><span class="yk">embedded_and_control</span><span class="yp">: [</span><span class="ys">ESP32 / FreeRTOS</span><span class="yp">, </span><span class="ys">Raspberry Pi</span><span class="yp">, </span><span class="ys">CAN-FD</span><span class="yp">, </span><span class="ys">FOC</span><span class="yp">, </span><span class="ys">PID / Impedance</span><span class="yp">, </span><span class="ys">Keil uVision</span><span class="yp">, </span><span class="ys">LogixPro</span><span class="yp">, </span><span class="ys">Factory IO</span><span class="yp">]</span></li>
-        <li class="i2"><span class="yc"># Programming &amp; AI</span></li>
-        <li class="i2"><span class="yk">programming_and_ai</span><span class="yp">: [</span><span class="ys">Python</span><span class="yp">, </span><span class="ys">C</span><span class="yp">, </span><span class="ys">C++</span><span class="yp">, </span><span class="ys">MATLAB</span><span class="yp">, </span><span class="ys">Neural Networks</span><span class="yp">, </span><span class="ys">Prompt Engineering</span><span class="yp">]</span></li>
-        <li class="i2"><span class="yc"># Simulation &amp; Modeling</span></li>
-        <li class="i2"><span class="yk">simulation_and_modeling</span><span class="yp">: [</span><span class="ys">MATLAB Simulink</span><span class="yp">, </span><span class="ys">Fusion 360</span><span class="yp">, </span><span class="ys">AMESIM</span><span class="yp">, </span><span class="ys">20-SIM</span><span class="yp">, </span><span class="ys">Festo FluidSIM</span><span class="yp">]</span></li>
-        <li class="i2"><span class="yc"># Circuits &amp; Tools</span></li>
-        <li class="i2"><span class="yk">circuits_and_tools</span><span class="yp">: [</span><span class="ys">KiCAD</span><span class="yp">, </span><span class="ys">LTspice</span><span class="yp">, </span><span class="ys">Enovia PLM</span><span class="yp">]</span></li>
-        <li class="i2"><span class="yc"># Soft skills</span></li>
-        <li class="i2"><span class="yk">soft_skills</span><span class="yp">: [</span><span class="ys">Technical Communication</span><span class="yp">, </span><span class="ys">Problem Solving</span><span class="yp">, </span><span class="ys">Root Cause Analysis</span><span class="yp">, </span><span class="ys">Critical Thinking</span><span class="yp">, </span><span class="ys">Time Management</span><span class="yp">, </span><span class="ys">Adaptability</span><span class="yp">]</span></li>
+        <li><span class="yt">using</span> Skills = <span class="yt">std::vector</span><span class="yp">&lt;</span><span class="yt">std::string</span><span class="yp">&gt;;</span></li>
+        <li><span class="yt">namespace</span> shravan <span class="yp">{</span></li>
+        <li class="i1"><span class="yc">// Robotics</span></li>
+        <li class="i1"><span class="yt">const</span> Skills <span class="yk">robotics</span><span class="yp"> = {</span><span class="ys">"ROS2"</span><span class="yp">, </span><span class="ys">"RViz2"</span><span class="yp">, </span><span class="ys">"Gazebo"</span><span class="yp">, </span><span class="ys">"ros2_control"</span><span class="yp">, </span><span class="ys">"MoveIt2"</span><span class="yp">, </span><span class="ys">"URDF / Xacro"</span><span class="yp">, </span><span class="ys">"RoboDK"</span><span class="yp">, </span><span class="ys">"MuJoCo"</span><span class="yp">};</span></li>
+        <li class="i1"><span class="yc">// Navigation &amp; Perception</span></li>
+        <li class="i1"><span class="yt">const</span> Skills <span class="yk">navigation_and_perception</span><span class="yp"> = {</span><span class="ys">"VIO"</span><span class="yp">, </span><span class="ys">"GPS / GNSS"</span><span class="yp">, </span><span class="ys">"LiDAR"</span><span class="yp">, </span><span class="ys">"Depth cameras"</span><span class="yp">, </span><span class="ys">"cuVSLAM"</span><span class="yp">, </span><span class="ys">"Factor graphs"</span><span class="yp">, </span><span class="ys">"MPPI"</span><span class="yp">, </span><span class="ys">"Nav2"</span><span class="yp">, </span><span class="ys">"SLAM Toolbox"</span><span class="yp">};</span></li>
+        <li class="i1"><span class="yc">// Embedded &amp; Control</span></li>
+        <li class="i1"><span class="yt">const</span> Skills <span class="yk">embedded_and_control</span><span class="yp"> = {</span><span class="ys">"ESP32 / FreeRTOS"</span><span class="yp">, </span><span class="ys">"Raspberry Pi"</span><span class="yp">, </span><span class="ys">"CAN-FD"</span><span class="yp">, </span><span class="ys">"FOC"</span><span class="yp">, </span><span class="ys">"PID / Impedance"</span><span class="yp">, </span><span class="ys">"Keil uVision"</span><span class="yp">, </span><span class="ys">"LogixPro"</span><span class="yp">, </span><span class="ys">"Factory IO"</span><span class="yp">};</span></li>
+        <li class="i1"><span class="yc">// Programming &amp; AI</span></li>
+        <li class="i1"><span class="yt">const</span> Skills <span class="yk">programming_and_ai</span><span class="yp"> = {</span><span class="ys">"Python"</span><span class="yp">, </span><span class="ys">"C"</span><span class="yp">, </span><span class="ys">"C++"</span><span class="yp">, </span><span class="ys">"MATLAB"</span><span class="yp">, </span><span class="ys">"Neural Networks"</span><span class="yp">, </span><span class="ys">"Prompt Engineering"</span><span class="yp">};</span></li>
+        <li class="i1"><span class="yc">// Simulation &amp; Modeling</span></li>
+        <li class="i1"><span class="yt">const</span> Skills <span class="yk">simulation_and_modeling</span><span class="yp"> = {</span><span class="ys">"MATLAB Simulink"</span><span class="yp">, </span><span class="ys">"Fusion 360"</span><span class="yp">, </span><span class="ys">"AMESIM"</span><span class="yp">, </span><span class="ys">"20-SIM"</span><span class="yp">, </span><span class="ys">"Festo FluidSIM"</span><span class="yp">};</span></li>
+        <li class="i1"><span class="yc">// Circuits &amp; Tools</span></li>
+        <li class="i1"><span class="yt">const</span> Skills <span class="yk">circuits_and_tools</span><span class="yp"> = {</span><span class="ys">"KiCAD"</span><span class="yp">, </span><span class="ys">"LTspice"</span><span class="yp">, </span><span class="ys">"Enovia PLM"</span><span class="yp">};</span></li>
+        <li class="i1"><span class="yc">// Soft skills</span></li>
+        <li class="i1"><span class="yt">const</span> Skills <span class="yk">soft_skills</span><span class="yp"> = {</span><span class="ys">"Technical Communication"</span><span class="yp">, </span><span class="ys">"Problem Solving"</span><span class="yp">, </span><span class="ys">"Root Cause Analysis"</span><span class="yp">, </span><span class="ys">"Critical Thinking"</span><span class="yp">, </span><span class="ys">"Time Management"</span><span class="yp">, </span><span class="ys">"Adaptability"</span><span class="yp">};</span></li>
+        <li><span class="yp">}</span>  <span class="yc">// namespace shravan</span></li>
       </ol>
     </div>
   </div>
@@ -1323,7 +1325,8 @@ html.lb-lock, html.lb-lock body{ overflow:hidden; }
 <!-- ===================== MODULE: CONTACT ===================== -->
 <section id="contact" class="contact">
   <div class="wrap">
-    <div class="cmd reveal"><b>$</b> ros2 topic pub --once /say_hello std_msgs/msg/String "{data: 'Hi Shravan!'}"</div>
+    <div class="cmd reveal"><b>$</b> g++ -std=c++17 say_hello.cpp -o say_hello &amp;&amp; ./say_hello
+Hi Shravan!</div>
     <header class="chapter reveal">
       <h2 class="mega">Work <span class="ko orange">with me</span></h2>
       <span class="chapter-no"><i class="eq"></i>07</span>

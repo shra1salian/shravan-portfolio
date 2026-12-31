@@ -68,7 +68,7 @@ safe('typer', () => {
   const roles = [
     'Graduate Engineer Trainee — Advanced Robotics',
     'Quadruped navigation · VIO · GPS/GNSS',
-    'Legged robots · Embedded control · ROS2',
+    'Legged robots · Embedded control · C++',
   ];
   // Invisible copies of the line with each role, stacked in the same grid cell
   // (see .role-line), keep the line as tall as its longest role.
